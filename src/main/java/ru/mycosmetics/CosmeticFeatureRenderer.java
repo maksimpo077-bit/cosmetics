@@ -39,7 +39,7 @@ public class CosmeticFeatureRenderer extends FeatureRenderer<PlayerEntityRenderS
         } else if (tab == 5) {
             CosmeticModels.renderWaist(matrices, imm, id, light, age);
         } else if (tab == 6) {
-            CosmeticModels.renderPet(matrices, imm, id, light, age, 0.2f);
+            PetModels.render(matrices, imm, id, light, age, 0.2f);
         } else {
             int[] p = getPalette(id);
             matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(25.0f));
@@ -144,7 +144,7 @@ public class CosmeticFeatureRenderer extends FeatureRenderer<PlayerEntityRenderS
                 float walkSway = limbDistance > 0.05f ? MathHelper.sin(limbAngle * 0.8f) * 0.04f : 0.0f;
                 matrices.translate(0.62f + walkSway, 0.98f + jumpY, 0.25f);
             }
-            CosmeticModels.renderPet(matrices, imm, cfg.petStyle, light, state.age, limbDistance);
+            PetModels.render(matrices, imm, cfg.petStyle, light, state.age, limbDistance);
             matrices.pop();
         }
 
