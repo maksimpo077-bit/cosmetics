@@ -5,14 +5,8 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.ingame.InventoryScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
-import net.minecraft.client.render.OverlayTexture;
-import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.text.Text;
-import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
-import net.minecraft.util.math.RotationAxis;
 import java.util.List;
 
 public class CosmeticsScreen extends Screen {
@@ -98,39 +92,19 @@ public class CosmeticsScreen extends Screen {
     @Override
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
         super.render(ctx, mouseX, mouseY, delta);
-        ctx.drawTextWithShadow(textRenderer, "Категория: " + activeSlot.label + " (20 шт.) | Стр. " + (page + 1), 16, height - 26, 0xCCCCCC);
-
-        if (client == null) return;
-        float time = Util.getMeasuringTimeMs() / 50f;
-        int previewX = width - 85;
-        int previewY = height / 2;
-
         String activeId = CosmeticConfig.get().equipped.get(activeSlot);
         CosmeticPalettes.ItemDef activeItem = CosmeticPalettes.find(activeSlot, activeId);
-        if (activeItem != null && client.getBufferBuilders() != null) {
-            var consumers = client.getBufferBuilders().getEntityVertexConsumers();
-            Identifier baseTex = TextureManager.getBaseTexture(activeItem);
-            Identifier glowTex = TextureManager.getGlowTexture(activeItem);
-            VertexConsumer baseVc = consumers.getBuffer(RenderLayer.getEntityTranslucent(baseTex));
-            VertexConsumer glowVc = glowTex != null
-                ? consumers.getBuffer(RenderLayer.getEntityTranslucentEmissive(glowTex))
-                : null;
+        String activeName = activeItem != null ? activeItem.name() : "Нет";
 
-            MatrixStack m = ctx.getMatrices();
-            m.push();
-            m.translate(previewX, previewY - 25f, 140f);
-            m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(180f + (float) Math.sin(time * 0.03f) * 35f));
-            m.multiply(RotationAxis.POSITIVE_X.rotationDegrees(180f));
-            m.scale(2.4f, 2.4f, 2.4f);
-            CosmeticFeatureRenderer.renderItem3D(activeItem, m, baseVc, glowVc, 0xF000F0, OverlayTexture.DEFAULT_UV, time, false, 0.1f);
-            consumers.draw();
-            m.pop();
-        }
+        ctx.drawTextWithShadow(textRenderer, "Категория: " + activeSlot.label + " (20 шт.) | Стр. " + (page + 1), 16, height - 26, 0xCCCCCC);
+        ctx.drawTextWithShadow(textRenderer, "Выбрано: " + activeName, width - 155, 24, 0xFFE066);
 
-        if (client.player != null) {
+        if (client != null && client.player != null) {
+            int previewX = width - 85;
+            int previewY = height / 2;
             float spin = (Util.getMeasuringTimeMs() % 12000L) / 12000f * 60f - 30f;
             InventoryScreen.drawEntity(ctx, width - 155, 38, width - 15, height - 44, 52, 0.0625f,
-                previewX + spin, previewY, client.player);
+                previewX + spin, previewY, mouseY, client.player);
         }
     }
 
