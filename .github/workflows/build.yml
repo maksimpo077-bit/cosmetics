@@ -14,9 +14,19 @@ jobs:
           python3 - << 'EOF'
           path = "src/main/java/ru/mycosmetics/CosmeticFeatureRenderer.java"
           with open(path, "r", encoding="utf-8") as f:
-              lines = f.read().splitlines()
-          lines = lines[:460]
-          tail = """            matrices.push(); matrices.translate(0.09f, -0.02f, 0.0f); matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(-wf));
+              text = f.read()
+          cut = text.find('if ("DRAGON".equals(style))')
+          tail = """if ("DRAGON".equals(style)) {
+                      drawBox(matrices, provider, light, -0.09f, -0.08f, -0.10f, 0.09f, 0.08f, 0.10f, 45, 32, 65);
+                      drawBox(matrices, provider, light, -0.06f, -0.02f, -0.17f, 0.06f, 0.06f, -0.10f, 58, 42, 82);
+                      drawBox(matrices, provider, 15728880, -0.07f, -0.05f, -0.11f, -0.03f, -0.01f, -0.10f, 220, 60, 255);
+                      drawBox(matrices, provider, 15728880, 0.03f, -0.05f, -0.11f, 0.07f, -0.01f, -0.10f, 220, 60, 255);
+                      drawBox(matrices, provider, light, -0.07f, -0.14f, -0.02f, -0.03f, -0.08f, 0.03f, 200, 170, 230);
+                      drawBox(matrices, provider, light, 0.03f, -0.14f, -0.02f, 0.07f, -0.08f, 0.03f, 200, 170, 230);
+                      float wf = MathHelper.sin(age * 0.55f) * 28.0f;
+                      matrices.push(); matrices.translate(-0.09f, -0.02f, 0.0f); matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(wf));
+                      drawBox(matrices, provider, 15728880, -0.16f, -0.02f, -0.04f, 0.0f, 0.01f, 0.05f, 150, 45, 220); matrices.pop();
+                      matrices.push(); matrices.translate(0.09f, -0.02f, 0.0f); matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(-wf));
                       drawBox(matrices, provider, 15728880, 0.0f, -0.02f, -0.04f, 0.16f, 0.01f, 0.05f, 150, 45, 220); matrices.pop();
                   } else if ("WISP".equals(style)) {
                       drawBox(matrices, provider, 15728880, -0.07f, -0.07f, -0.07f, 0.07f, 0.07f, 0.07f, 180, 250, 255);
@@ -84,7 +94,7 @@ jobs:
               }
           }"""
           with open(path, "w", encoding="utf-8") as f:
-              f.write("\n".join(lines) + "\n" + tail + "\n")
+              f.write(text[:cut] + tail + "\n")
           EOF
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -97,3 +107,4 @@ jobs:
         with:
           name: MyCosmetics-Mod
           path: build/libs/*.jar
+
