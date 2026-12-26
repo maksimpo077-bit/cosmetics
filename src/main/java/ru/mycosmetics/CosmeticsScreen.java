@@ -5,7 +5,10 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.ingame.InventoryScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
+import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.RenderLayers;
 import net.minecraft.text.Text;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
 import java.util.List;
 
@@ -15,6 +18,12 @@ public class CosmeticsScreen extends Screen {
     private String query = "";
     private int page = 0;
     private static final int PER_PAGE = 9;
+    private static final int COLS = 3;
+    private static final int CARD_W = 104;
+    private static final int CARD_H = 52;
+
+    private record CardEntry(int x, int y, int w, int h, CosmeticPalettes.ItemDef item) {}
+    private final java.util.List<CardEntry> cards = new java.util.ArrayList<>();
 
     public CosmeticsScreen(Screen parent) {
         super(Text.literal("My Cosmetics"));
@@ -23,6 +32,8 @@ public class CosmeticsScreen extends Screen {
 
     @Override
     protected void init() {
+        cards.clear();
+
         int tabX = 16;
         for (CosmeticPalettes.Slot slot : CosmeticPalettes.Slot.values()) {
             String title = (slot == activeSlot) ? "[" + slot.label + "]" : slot.label;
@@ -46,6 +57,7 @@ public class CosmeticsScreen extends Screen {
         addDrawableChild(ButtonWidget.builder(Text.literal("Снять"), b -> {
             CosmeticConfig.get().equipped.remove(activeSlot);
             CosmeticConfig.save();
+            clearAndInit();
         }).dimensions(192, 38, 56, 20).build());
 
         List<CosmeticPalettes.ItemDef> filtered = CosmeticPalettes.list(activeSlot).stream()
@@ -65,23 +77,16 @@ public class CosmeticsScreen extends Screen {
 
         int start = page * PER_PAGE;
         int end = Math.min(filtered.size(), start + PER_PAGE);
-        String selectedId = CosmeticConfig.get().equipped.get(activeSlot);
 
-        int gx = 16, gy = 66;
+        int gx = 16;
+        int gy = 66;
         for (int i = start; i < end; i++) {
             CosmeticPalettes.ItemDef item = filtered.get(i);
-            boolean eq = item.id().equals(selectedId);
-            String label = (eq ? "✓ " : "") + item.name();
-            addDrawableChild(ButtonWidget.builder(Text.literal(label), b -> {
-                CosmeticConfig.get().equipped.put(activeSlot, item.id());
-                CosmeticConfig.save();
-                clearAndInit();
-            }).dimensions(gx, gy, 108, 34).build());
-
-            gx += 113;
-            if ((i - start + 1) % 3 == 0) {
+            cards.add(new CardEntry(gx, gy, CARD_W, CARD_H, item));
+            gx += CARD_W + 8;
+            if ((i - start + 1) % COLS == 0) {
                 gx = 16;
-                gy += 40;
+                gy += CARD_H + 8;
             }
         }
 
@@ -90,14 +95,61 @@ public class CosmeticsScreen extends Screen {
     }
 
     @Override
+    public boolean mouseClicked(net.minecraft.client.gui.Click click, boolean doubled) {
+        if (super.mouseClicked(click, doubled)) return true;
+        if (click.button() == 0) {
+            double mx = click.x();
+            double my = click.y();
+            for (CardEntry c : cards) {
+                if (mx >= c.x && mx <= c.x + c.w && my >= c.y && my <= c.y + c.h) {
+                    CosmeticConfig.get().equipped.put(activeSlot, c.item.id());
+                    CosmeticConfig.save();
+                    clearAndInit();
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    @Override
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
         super.render(ctx, mouseX, mouseY, delta);
-        String activeId = CosmeticConfig.get().equipped.get(activeSlot);
-        CosmeticPalettes.ItemDef activeItem = CosmeticPalettes.find(activeSlot, activeId);
-        String activeName = activeItem != null ? activeItem.name() : "Нет";
 
-        ctx.drawTextWithShadow(textRenderer, "Категория: " + activeSlot.label + " (20 шт.) | Стр. " + (page + 1), 16, height - 26, 0xCCCCCC);
-        ctx.drawTextWithShadow(textRenderer, "Выбрано: " + activeName, width - 155, 24, 0xFFE066);
+        String selectedId = CosmeticConfig.get().equipped.get(activeSlot);
+        CosmeticPalettes.ItemDef activeItem = CosmeticPalettes.find(activeSlot, selectedId);
+
+        for (CardEntry c : cards) {
+            boolean equipped = c.item.id().equals(selectedId);
+            boolean hovered = mouseX >= c.x && mouseX <= c.x + c.w && mouseY >= c.y && mouseY <= c.y + c.h;
+
+            int bg = equipped ? 0xCC2A1B4A : (hovered ? 0xCC262A36 : 0xB814161D);
+            int border = equipped ? 0xFF9D4EDD : (hovered ? 0xFF6C7A96 : 0xFF343A46);
+            ctx.fill(c.x, c.y, c.x + c.w, c.y + c.h, bg);
+            ctx.drawBorder(c.x, c.y, c.w, c.h, border);
+
+            Identifier baseTex = TextureManager.getBaseTexture(c.item);
+            if (baseTex != null) {
+                int iconW = c.w - 12;
+                int iconH = c.h - 8;
+                RenderLayer layer = RenderLayers.entityTranslucent(baseTex);
+                ctx.drawTexture(layer, baseTex, c.x + 6, c.y + 4, 0f, 0f, iconW, iconH, iconW, iconH);
+            }
+
+            Identifier glowTex = TextureManager.getGlowTexture(c.item);
+            if (glowTex != null) {
+                int iconW = c.w - 12;
+                int iconH = c.h - 8;
+                RenderLayer glowLayer = RenderLayers.entityTranslucent(glowTex);
+                ctx.drawTexture(glowLayer, glowTex, c.x + 6, c.y + 4, 0f, 0f, iconW, iconH, iconW, iconH);
+            }
+
+            if (equipped) {
+                ctx.fill(c.x + c.w - 14, c.y + 3, c.x + c.w - 3, c.y + 14, 0xFF38B000);
+            }
+        }
+
+        ctx.drawTextWithShadow(textRenderer, activeSlot.label + " | " + (page + 1), 16, height - 26, 0xCCCCCC);
 
         if (client != null && client.player != null) {
             int previewX = width - 85;
@@ -105,6 +157,13 @@ public class CosmeticsScreen extends Screen {
             float spin = (Util.getMeasuringTimeMs() % 12000L) / 12000f * 60f - 30f;
             InventoryScreen.drawEntity(ctx, width - 155, 38, width - 15, height - 44, 52, 0.0625f,
                 previewX + spin, previewY, client.player);
+
+            if (activeItem != null) {
+                Identifier tex = TextureManager.getBaseTexture(activeItem);
+                if (tex != null) {
+                    ctx.drawTexture(RenderLayers.entityTranslucent(tex), tex, width - 145, height - 76, 0f, 0f, 28, 28, 28, 28);
+                }
+            }
         }
     }
 
