@@ -55,33 +55,22 @@ public final class TextureManager {
     }
 
     private static int sampleWingPixel(float u, float v, int c1, int c2, int cg, int shape, int seed, boolean glow) {
-        float featherWave = (float) Math.sin((u * 18.0 + v * 6.0) + (seed & 7));
-        float rib = (float) Math.abs(Math.sin(v * 28.0 + u * 4.0));
-        float edgeMask;
-
-        if (shape == 0) {
-            edgeMask = (u < 0.92f - 0.18f * (float) Math.sin(v * Math.PI)) ? 1.0f : 0.0f;
-        } else if (shape == 1) {
-            float scallop = (float) Math.abs(Math.sin(u * 12.0));
-            edgeMask = (v < 0.85f + 0.12f * scallop) ? 1.0f : 0.0f;
-        } else if (shape == 2) {
-            edgeMask = (((int) (u * 16) + (int) (v * 16)) % 5 != 0) ? 1.0f : 0.25f;
-        } else {
-            float dist = (float) Math.hypot((u - 0.45f) * 1.1f, (v - 0.5f) * 1.2f);
-            edgeMask = dist < 0.52f ? 1.0f : 0.0f;
-        }
-
-        if (edgeMask <= 0.05f) return 0x00000000;
+        float featherWave = (float) Math.sin((u * 22.0 + v * 8.0) + (seed & 7));
+        float rib = (float) Math.abs(Math.sin(v * 36.0 + u * 3.0));
 
         if (glow) {
-            boolean vein = rib > 0.93f || (u > 0.78f && featherWave > 0.65f);
-            return vein ? toAbgr(cg, 220) : 0x00000000;
+            boolean vein = rib > 0.90f || (u > 0.72f && featherWave > 0.55f);
+            return vein ? toAbgr(cg, 235) : 0x00000000;
         }
 
-        float mix = Math.min(1.0f, Math.max(0.0f, u * 0.65f + featherWave * 0.2f + (1.0f - rib) * 0.15f));
+        float mix = Math.min(1.0f, Math.max(0.0f, u * 0.6f + featherWave * 0.22f + (1.0f - rib) * 0.18f));
         int rgb = lerpRgb(c1, c2, mix);
-        if (rib > 0.94f) rgb = lerpRgb(rgb, 0xFFFFFF, 0.35f);
-        return toAbgr(rgb, (int) (255 * edgeMask));
+        if (shape == 2 && ((int) (u * 32) % 8 == 0)) {
+            rgb = lerpRgb(rgb, cg, 0.75f);
+        } else if (rib > 0.92f) {
+            rgb = lerpRgb(rgb, 0xFFFFFF, 0.35f);
+        }
+        return toAbgr(rgb, 255);
     }
 
     private static int sampleDetailPixel(float u, float v, int c1, int c2, int cg, int seed, boolean glow) {
