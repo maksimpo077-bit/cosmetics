@@ -1,5 +1,6 @@
 package ru.mycosmetics;
 
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
@@ -7,6 +8,8 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.ingame.InventoryScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
+import net.minecraft.client.texture.NativeImage;
+import net.minecraft.client.texture.NativeImageBackedTexture;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
@@ -16,6 +19,7 @@ public class CosmeticsScreen extends Screen {
     private final Screen parent;
     private int tab = 0;
     private static final String[] TABS = {"Крылья", "Спина", "Плащи", "Голова", "Шея", "Пояс", "Питомцы", "Эффекты"};
+    private static final Map<String, Identifier> MENU_ICONS = new HashMap<>();
     private TextFieldWidget searchBox;
     private int scrollRow = 0;
 
@@ -48,8 +52,93 @@ public class CosmeticsScreen extends Screen {
         }).dimensions(winX + 312, winY + 178, 128, 20).build());
     }
 
+    private static int blend(int cA, int cB, double t) {
+        t = Math.max(0.0, Math.min(1.0, t));
+        int r = (int)(((cA>>16)&0xFF)*(1-t)+((cB>>16)&0xFF)*t), g = (int)(((cA>>8)&0xFF)*(1-t)+((cB>>8)&0xFF)*t), b = (int)((cA&0xFF)*(1-t)+(cB&0xFF)*t);
+        return (r<<16)|(g<<8)|b;
+    }
+
+    private static int argb(int rgb, double a) { return ((int)(Math.max(0.0, Math.min(1.0, a))*255.0)<<24)|(rgb&0xFFFFFF); }
+
+    public static Identifier getMenuIcon(String id, int tabIdx) {
+        if (MENU_ICONS.containsKey(id)) return MENU_ICONS.get(id);
+        int S = 512; NativeImage img = new NativeImage(S, S, true); int[] p = CosmeticFeatureRenderer.getPalette(id);
+        int c0 = (p[0]<<16)|(p[1]<<8)|p[2], c1 = (p[3]<<16)|(p[4]<<8)|p[5], c2 = (p[6]<<16)|(p[7]<<8)|p[8];
+        double aa = 0.004;
+        for (int x = 0; x < S; x++) {
+            for (int y = 0; y < S; y++) {
+                double u = (x+0.5)/S, v = (y+0.5)/S, symU = Math.abs(u-0.5)*2.0; int col = 0;
+                if (tabIdx == 0) {
+                    double len = 0.92 - v*0.44 + Math.sin(v*22.0)*0.045;
+                    double edge = Math.min(Math.min(symU-0.12, len-symU), Math.min(v-0.16, 0.84-v));
+                    if (edge > -aa) {
+                        double r = (symU-0.12)/Math.max(0.01, len-0.12);
+                        int grad = r < 0.5 ? blend(c0, c1, r*2) : blend(c1, c2, (r-0.5)*2);
+                        col = argb(edge < 0.008 ? c2 : blend(0, grad, 0.86+0.14*Math.sin(v*44)), (edge+aa)/(2*aa));
+                    }
+                } else if (tabIdx == 1) {
+                    double edge = id.startsWith("KATANAS") ? Math.min(Math.max(0.05-Math.abs((u-0.5)-(v-0.5)), 0.05-Math.abs((u-0.5)+(v-0.5))), Math.min(v-0.14,0.86-v))
+                        : id.startsWith("BACKPACK")||id.startsWith("JETPACK")||id.startsWith("QUIVER") ? Math.min(Math.min(u-0.26,0.74-u), Math.min(v-0.18,0.82-v))
+                        : Math.max(Math.min(0.04-Math.abs(u-0.42), Math.min(v-0.14,0.88-v)), Math.min(Math.min(v-0.14,0.32-v), Math.min(u-0.25,0.80-u)));
+                    if (edge > -aa) col = argb(edge < 0.008 ? c2 : blend(c0, c1, v), (edge+aa)/(2*aa));
+                } else if (tabIdx == 2) {
+                    double w = 0.22 + v*0.06;
+                    double edge = Math.min(w - Math.abs(u-0.5), Math.min(v-0.12, 0.88-v));
+                    if (edge > -aa) col = argb(edge < 0.010 ? c2 : blend(c0, c1, v), (edge+aa)/(2*aa));
+                } else if (tabIdx == 3) {
+                    double edge = id.startsWith("HALO") ? 0.12 - Math.abs(Math.hypot((u-0.5)*1.0, (v-0.5)*2.1) - 0.62)
+                        : id.startsWith("VISOR") ? Math.min(Math.min(u-0.15,0.85-u), Math.min(v-0.36,0.64-v))
+                        : Math.max(Math.min(Math.min(u-0.18,0.42-u),Math.min(v-0.22,0.76-v)), Math.min(Math.min(u-0.58,0.82-u),Math.min(v-0.22,0.76-v)));
+                    if (edge > -aa) col = argb(edge < 0.008 ? c2 : blend(c1, c0, v), (edge+aa)/(2*aa));
+                } else if (tabIdx == 4) {
+                    double eR = Math.min(0.055-Math.abs(Math.hypot(u-0.5,v-0.42)-0.26), 0.65-v);
+                    double eP = Math.min(Math.min(u-0.40,0.60-u), Math.min(v-0.60,0.82-v));
+                    double edge = Math.max(eR, eP);
+                    if (edge > -aa) col = argb(eP>eR ? blend(c1,c2,(v-0.6)/0.22) : c0, (edge+aa)/(2*aa));
+                } else if (tabIdx == 5) {
+                    double edge = id.startsWith("AURA_") ? 0.12 - Math.abs(Math.hypot((u-0.5)*0.95, (v-0.5)*1.95) - 0.64)
+                        : Math.min(0.14-Math.abs(u-(0.5+Math.sin(v*6.5)*0.15)), Math.min(v-0.16, 0.84-v));
+                    if (edge > -aa) col = argb(edge < 0.008 ? c2 : blend(c0, c1, v), (edge+aa)/(2*aa));
+                } else if (tabIdx == 6) {
+                    double dx = Math.abs(u-0.5), dy = Math.abs(v-0.5);
+                    double edge = switch (id) {
+                        case "MINION", "AMONGUS", "MINI_ROBOT", "MINI_GOLEM" -> Math.min(0.22 - dx, 0.32 - dy);
+                        case "UFO", "CYBER_DRONE" -> 0.14 - Math.abs(Math.hypot(dx*0.9, dy*2.0) - 0.24);
+                        case "STAR_PET" -> 0.28 - (Math.pow(dx, 0.58) + Math.pow(dy, 0.58));
+                        case "BAT_PET", "PHOENIX_PET", "DRAGON" -> Math.min(0.36 - dx, 0.20 - Math.abs(v - 0.5 + Math.sin(dx*18)*0.06));
+                        default -> 0.25 - Math.hypot(dx, dy);
+                    };
+                    if (edge > -aa) {
+                        int base = edge < 0.010 ? c2 : blend(c0, c1, v);
+                        if (Math.hypot(u-0.42, v-0.44) < 0.035 || Math.hypot(u-0.58, v-0.44) < 0.035) base = 0xFFFFFF;
+                        col = argb(base, (edge+aa)/(2*aa));
+                    }
+                } else {
+                    double dx = Math.abs(u-0.5), dy = Math.abs(v-0.5);
+                    double edge = switch (id) {
+                        case "HEART" -> 0.55 - (dx*dx*5.76 + Math.pow((0.52-v)*2.4 - Math.sqrt(Math.max(0, dx*2.4))*0.75, 2));
+                        case "FLAME", "LAVA" -> 0.28 - Math.hypot(dx*(1.2 - v*0.5), (v-0.55)*0.95);
+                        case "SNOWFLAKE", "SPARKLE", "ENCHANT" -> 0.28 - (Math.pow(dx, 0.62) + Math.pow(dy, 0.62));
+                        case "PORTAL", "DRAGON_BREATH" -> 0.11 - Math.abs(Math.hypot(dx, dy) - 0.24);
+                        case "NOTES" -> Math.max(0.11 - Math.hypot(u-0.42, v-0.64), Math.min(0.03-Math.abs(u-0.50), Math.min(v-0.22,0.64-v)));
+                        case "TOTEM", "CRIT" -> 0.28 - (dx + dy);
+                        case "WATER", "SLIME_PART" -> 0.25 - Math.hypot(dx*(1.35 - v*0.65), v-0.56);
+                        case "CHERRY", "HAPPY" -> 0.26 - Math.hypot(dx*0.85, dy*1.25);
+                        case "END_ROD", "SOUL" -> Math.min(0.07 - dx, 0.34 - dy);
+                        default -> 0.26 - Math.hypot(dx, dy + Math.sin(u*18)*0.04);
+                    };
+                    if (edge > -aa) col = argb(edge < 0.010 ? c2 : blend(c1, c0, (dx+dy)*1.8), (edge+aa)/(2*aa));
+                }
+                img.setColorArgb(x, y, col);
+            }
+        }
+        Identifier texId = Identifier.of("mycosmetics", "menu_uhd_" + id.toLowerCase());
+        MinecraftClient.getInstance().getTextureManager().registerTexture(texId, new NativeImageBackedTexture(texId::toString, img));
+        MENU_ICONS.put(id, texId); return texId;
+    }
+
     private void addAll(List<CardItem> list, String cat, String[][] items) {
-        for (String[] it : items) list.add(new CardItem(it[0], it[1], cat, CosmeticFeatureRenderer.getItemIcon(it[0]), false));
+        for (String[] it : items) list.add(new CardItem(it[0], it[1], cat, getMenuIcon(it[0], tab), false));
     }
 
     private List<CardItem> buildCardsForTab() {
@@ -106,11 +195,10 @@ public class CosmeticsScreen extends Screen {
                 {"BELT_POUCHES","Сумки на пояс"},{"BELT_CHAMPION","Пояс чемпиона"},{"WOLF_TAIL","Волчий хвост"},{"CAT_TAIL","Кошачий хвост"}
             });
             case 6 -> addAll(list, "Питомец", new String[][]{
-                {"MINION","Миньон"},{"MINION_EVIL","Злой Миньон"},{"AMONGUS_RED","Амонгас Красный"},{"AMONGUS_CYAN","Амонгас Бирюза"},
-                {"AMONGUS_PURPLE","Амонгас Фиол."},{"AMONGUS_GOLD","Амонгас Золотой"},{"DRAGON","Мини-Дракон"},{"DRAGON_FIRE","Огненный дракон"},
-                {"DRAGON_ICE","Ледяной дракон"},{"WISP","Дух-огонёк"},{"WISP_SOUL","Дух душ"},{"SLIME","Мини-Слайм"},
-                {"SLIME_MAGMA","Лава-слайм"},{"GHOST","Призрак"},{"GHOST_VOID","Тёмный призрак"},{"CUBE","Золотой куб"},
-                {"CUBE_RUBY","Рубин-куб"},{"CUBE_EMERALD","Изумруд-куб"},{"MINI_BEE","Мини-Пчёлка"},{"MINI_ROBOT","Мини-Робот"}
+                {"MINION","Миньон"},{"AMONGUS","Амонгасик"},{"DRAGON","Мини-Дракон"},{"WISP","Дух-Огонёк"},{"SLIME","Мини-Слайм"},
+                {"GHOST","Призрак"},{"CUBE","Золотой Куб"},{"MINI_BEE","Мини-Пчёлка"},{"MINI_ROBOT","Мини-Робот"},{"CYBER_DRONE","Кибер-Дрон"},
+                {"KITTY_PET","Котёнок"},{"FOX_PET","Лисёнок"},{"OWL_PET","Совёнок"},{"TURTLE_PET","Черепашка"},{"AXOLOTL_PET","Аксолотль"},
+                {"PHOENIX_PET","Мини-Феникс"},{"MINI_GOLEM","Мини-Голем"},{"BAT_PET","Летучая мышь"},{"UFO","НЛО-Тарелка"},{"STAR_PET","Звёздочка"}
             });
             case 7 -> addAll(list, "Эффект", new String[][]{
                 {"HEART","Сердечки"},{"FLAME","Огонь"},{"SNOWFLAKE","Снежинки"},{"PORTAL","Портал"},{"SPARKLE","Искры"},
@@ -175,9 +263,9 @@ public class CosmeticsScreen extends Screen {
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
         int winX = this.width / 2 - 220, winY = 26;
-        context.fill(winX, winY, winX + 306, winY + 198, 0xEE131419);
-        context.fill(winX, winY, winX + 32, winY + 198, 0xFF0D0E12);
-        drawRectBorder(context, winX, winY, 306, 198, 0xFF2B2D36);
+        context.fill(winX, winY, winX + 306, winY + 198, 0xF0111217);
+        context.fill(winX, winY, winX + 32, winY + 198, 0xFF0A0B0F);
+        drawRectBorder(context, winX, winY, 306, 198, 0xFF2D303E);
         context.fill(winX + 5, winY + 6, winX + 27, winY + 26, 0xFF7C3AED);
         context.drawCenteredTextWithShadow(this.textRenderer, Text.literal("§lM"), winX + 16, winY + 12, 0xFFFFFF);
         List<CardItem> cards = buildCardsForTab();
@@ -188,17 +276,16 @@ public class CosmeticsScreen extends Screen {
             CardItem item = cards.get(idx);
             int cx = gridX + (i % 3) * (cardW + gap), cy = gridY + (i / 3) * (cardH + gap);
             boolean hovered = mouseX >= cx && mouseX <= cx + cardW && mouseY >= cy && mouseY <= cy + cardH, selected = isSelected(item);
-            context.fill(cx, cy, cx + cardW, cy + cardH, hovered ? 0xFF242731 : 0xFF1A1C23);
-            if (selected) drawRectBorder(context, cx, cy, cardW, cardH, 0xFF8B5CF6);
-            else if (hovered) drawRectBorder(context, cx, cy, cardW, cardH, 0xFF5B21B6);
+            context.fill(cx, cy, cx + cardW, cy + cardH, selected ? 0xFF231D36 : (hovered ? 0xFF222530 : 0xFF171920));
+            drawRectBorder(context, cx, cy, cardW, cardH, selected ? 0xFFA855F7 : (hovered ? 0xFF6D28D9 : 0xFF252834));
             if (item.previewTex != null) context.drawTexture(RenderPipelines.GUI_TEXTURED, item.previewTex, cx + 27, cy + 3, 0, 0, 30, 26, 30, 26);
             String shortTitle = item.title.length() > 13 ? item.title.substring(0, 12) + ".." : item.title;
-            context.drawCenteredTextWithShadow(this.textRenderer, Text.literal(shortTitle), cx + cardW / 2, cy + 31, selected ? 0xC4B5FD : 0xFFFFFF);
-            context.drawCenteredTextWithShadow(this.textRenderer, Text.literal("§7" + item.categoryLabel), cx + cardW / 2, cy + 41, 0x888899);
+            context.drawCenteredTextWithShadow(this.textRenderer, Text.literal(shortTitle), cx + cardW / 2, cy + 31, selected ? 0xE9D5FF : 0xFFFFFF);
+            context.drawCenteredTextWithShadow(this.textRenderer, Text.literal("§7" + item.categoryLabel), cx + cardW / 2, cy + 41, 0x94A3B8);
         }
         int pX1 = winX + 312, pY1 = winY, pX2 = pX1 + 128, pY2 = winY + 172;
-        context.fill(pX1, pY1, pX2, pY2, 0x99131419);
-        drawRectBorder(context, pX1, pY1, 128, 172, 0xFF2B2D36);
+        context.fill(pX1, pY1, pX2, pY2, 0xCC111217);
+        drawRectBorder(context, pX1, pY1, 128, 172, 0xFF2D303E);
         if (this.client != null && this.client.player != null) InventoryScreen.drawEntity(context, pX1 + 10, pY1 + 10, pX2 - 10, pY2 - 10, 52, 0.0625f, mouseX, mouseY, this.client.player);
         super.render(context, mouseX, mouseY, delta);
     }
