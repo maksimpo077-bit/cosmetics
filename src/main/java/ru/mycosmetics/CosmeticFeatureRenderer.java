@@ -553,4 +553,4 @@ public class CosmeticFeatureRenderer extends FeatureRenderer<PlayerEntityRenderS
             matrices.push();
             matrices.translate(-0.09f, -0.02f, 0.0f);
             matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(wFlap));
-            drawBox(matrices, provider, 15728880, -0.16f,
+            drawBox(matrices, provider, 15728880, -0
