@@ -19,37 +19,6 @@ public class CosmeticFeatureRenderer extends FeatureRenderer<PlayerEntityRenderS
         return CosmeticPalettes.get(id);
     }
 
-    public static void renderPreview3D(MatrixStack matrices, VertexConsumerProvider.Immediate imm, int tab, String id, float age) {
-        int light = 15728880;
-        if (tab == 0) {
-            float flap = MathHelper.sin(age * 0.14f) * 0.25f + 0.35f;
-            CosmeticModels.renderWing(matrices, imm, id, light, age, flap, true);
-            CosmeticModels.renderWing(matrices, imm, id, light, age, flap, false);
-        } else if (tab == 1) {
-            CosmeticModels.renderBack(matrices, imm, id, light);
-        } else if (tab == 2) {
-            int[] p = getPalette(id);
-            CosmeticModels.box(matrices, imm, light, -0.26f, -0.42f, -0.02f, 0.26f, 0.42f, 0.02f, p[0], p[1], p[2]);
-            CosmeticModels.box(matrices, imm, light, -0.22f, -0.36f, -0.026f, 0.22f, 0.36f, 0.026f, p[3], p[4], p[5]);
-            CosmeticModels.box(matrices, imm, light, -0.06f, -0.25f, -0.032f, 0.06f, 0.25f, 0.032f, p[6], p[7], p[8]);
-        } else if (tab == 3) {
-            CosmeticModels.renderHead(matrices, imm, id, light, age);
-        } else if (tab == 4) {
-            CosmeticModels.renderNeck(matrices, imm, id, light);
-        } else if (tab == 5) {
-            CosmeticModels.renderWaist(matrices, imm, id, light, age);
-        } else if (tab == 6) {
-            PetModels.render(matrices, imm, id, light, age, 0.2f);
-        } else {
-            int[] p = getPalette(id);
-            matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(25.0f));
-            CosmeticModels.box(matrices, imm, light, -0.14f, -0.14f, -0.14f, 0.14f, 0.14f, 0.14f, p[0], p[1], p[2]);
-            matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(45.0f));
-            CosmeticModels.box(matrices, imm, light, -0.17f, -0.06f, -0.17f, 0.17f, 0.06f, 0.17f, p[3], p[4], p[5]);
-            CosmeticModels.box(matrices, imm, light, -0.06f, -0.24f, -0.06f, 0.06f, 0.24f, 0.06f, p[6], p[7], p[8]);
-        }
-    }
-
     @Override
     public void render(MatrixStack matrices, OrderedRenderCommandQueue queue, int light, PlayerEntityRenderState state, float limbAngle, float limbDistance) {
         MinecraftClient client = MinecraftClient.getInstance();
@@ -120,6 +89,7 @@ public class CosmeticFeatureRenderer extends FeatureRenderer<PlayerEntityRenderS
         if (cfg.headStyle != null && !"NONE".equals(cfg.headStyle)) {
             matrices.push();
             this.getContextModel().head.applyTransform(matrices);
+            matrices.translate(0.0f, -0.015f, 0.0f);
             CosmeticModels.renderHead(matrices, imm, cfg.headStyle, light, state.age);
             matrices.pop();
         }
@@ -136,13 +106,18 @@ public class CosmeticFeatureRenderer extends FeatureRenderer<PlayerEntityRenderS
             matrices.push();
             boolean inAir = !client.player.isOnGround();
             if (client.player.handSwinging) {
-                float orbit = state.age * 0.45f;
-                matrices.translate(MathHelper.sin(orbit) * 0.65f, 0.35f, -1.85f + MathHelper.cos(orbit) * 0.65f);
-                matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(state.age * 16.0f));
+                float orbit = state.age * 0.55f;
+                matrices.translate(MathHelper.sin(orbit) * 0.85f, 0.15f + MathHelper.cos(orbit * 2.0f) * 0.15f, -0.85f + MathHelper.cos(orbit) * 0.85f);
+                matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(state.age * 22.0f));
             } else {
-                float jumpY = inAir ? -0.25f : 0.0f;
-                float walkSway = limbDistance > 0.05f ? MathHelper.sin(limbAngle * 0.8f) * 0.04f : 0.0f;
-                matrices.translate(0.62f + walkSway, 0.98f + jumpY, 0.25f);
+                float floatX = MathHelper.sin(state.age * 0.09f) * 0.12f;
+                float floatY = MathHelper.sin(state.age * 0.16f) * 0.09f;
+                float floatZ = MathHelper.cos(state.age * 0.09f) * 0.12f;
+                float jumpY = inAir ? -0.32f : 0.0f;
+                float runBounce = limbDistance > 0.05f ? -Math.abs(MathHelper.sin(limbAngle * 0.75f)) * 0.14f : 0.0f;
+                matrices.translate(0.68f + floatX, 0.62f + floatY + jumpY + runBounce, 0.15f + floatZ);
+                matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(MathHelper.sin(state.age * 0.08f) * 18.0f));
+                matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(limbDistance * 18.0f));
             }
             PetModels.render(matrices, imm, cfg.petStyle, light, state.age, limbDistance);
             matrices.pop();
