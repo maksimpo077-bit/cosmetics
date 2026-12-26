@@ -52,8 +52,13 @@ public class CosmeticsScreen extends Screen {
         this.addDrawableChild(ButtonWidget.builder(Text.literal("📁"), b -> Util.getOperatingSystem().open(TextureManager.BASE_DIR.toFile())).dimensions(winX + 5, winY + 32, 22, 22).build());
         this.addDrawableChild(ButtonWidget.builder(Text.literal("§c🗑"), b -> {
             CosmeticConfig c = CosmeticConfig.INSTANCE;
-            c.wingStyle = "NONE"; c.headStyle = "NONE"; c.neckStyle = "NONE";
-            c.backStyle = "NONE"; c.waistStyle = "NONE"; c.petStyle = "NONE"; c.trailType = "NONE";
+            c.wingStyle = "NONE";
+            c.headStyle = "NONE";
+            c.neckStyle = "NONE";
+            c.backStyle = "NONE";
+            c.waistStyle = "NONE";
+            c.petStyle = "NONE";
+            c.trailType = "NONE";
             CosmeticConfig.save();
         }).dimensions(winX + 5, winY + 58, 22, 22).build());
         this.addDrawableChild(ButtonWidget.builder(Text.literal("§a§lГотово"), b -> {
@@ -305,9 +310,30 @@ public class CosmeticsScreen extends Screen {
     private void selectCard(CardItem item) {
         CosmeticConfig c = CosmeticConfig.INSTANCE;
         switch (tab) {
-            case 0 -> { if (item.isCustomFile) { c.wingStyle = "CUSTOM"; c.selectedWingFile = item.id; } else c.wingStyle = item.id; }
-            case 1 -> { if (item.isCustomFile) { c.backStyle = "SHIELD"; c.selectedBackFile = item.id; } else c.backStyle = item.id; }
-            case 2 -> { if (item.isCustomFile) { c.backStyle = "CAPE_CUSTOM"; c.selectedBackFile = item.id; } else c.backStyle = item.id; }
+            case 0 -> {
+                if (item.isCustomFile) {
+                    c.wingStyle = "CUSTOM";
+                    c.selectedWingFile = item.id;
+                } else {
+                    c.wingStyle = item.id;
+                }
+            }
+            case 1 -> {
+                if (item.isCustomFile) {
+                    c.backStyle = "SHIELD";
+                    c.selectedBackFile = item.id;
+                } else {
+                    c.backStyle = item.id;
+                }
+            }
+            case 2 -> {
+                if (item.isCustomFile) {
+                    c.backStyle = "CAPE_CUSTOM";
+                    c.selectedBackFile = item.id;
+                } else {
+                    c.backStyle = item.id;
+                }
+            }
             case 3 -> c.headStyle = item.id;
             case 4 -> c.neckStyle = item.id;
             case 5 -> c.waistStyle = item.id;
