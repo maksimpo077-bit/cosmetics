@@ -49,7 +49,8 @@ public final class TextureManager {
         }
 
         Identifier id = Identifier.of("mycosmetics", "dynamic/" + item.slot().folder + "/" + item.id() + (glowPass ? "_glow" : ""));
-        MinecraftClient.getInstance().getTextureManager().registerTexture(id, new NativeImageBackedTexture(img));
+        NativeImageBackedTexture tex = new NativeImageBackedTexture(() -> id.toString(), img);
+        MinecraftClient.getInstance().getTextureManager().registerTexture(id, tex);
         return id;
     }
 
