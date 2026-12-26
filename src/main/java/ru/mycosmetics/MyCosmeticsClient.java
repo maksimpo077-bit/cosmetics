@@ -8,6 +8,7 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.render.entity.PlayerEntityRenderer;
 import net.minecraft.client.util.InputUtil;
+import net.minecraft.particle.DragonBreathParticleEffect;
 import net.minecraft.particle.ParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import org.lwjgl.glfw.GLFW;
@@ -24,7 +25,7 @@ public class MyCosmeticsClient implements ClientModInitializer {
             "key.mycosmetics.open",
             InputUtil.Type.KEYSYM,
             GLFW.GLFW_KEY_RIGHT_SHIFT,
-            "category.mycosmetics"
+            KeyBinding.Category.MISC
         ));
 
         LivingEntityFeatureRendererRegistrationCallback.EVENT.register((entityType, entityRenderer, registrationHelper, context) -> {
@@ -61,7 +62,7 @@ public class MyCosmeticsClient implements ClientModInitializer {
             case "SLIME_PART" -> ParticleTypes.ITEM_SLIME;
             case "CHERRY" -> ParticleTypes.CHERRY_LEAVES;
             case "END_ROD" -> ParticleTypes.END_ROD;
-            case "DRAGON_BREATH" -> ParticleTypes.DRAGON_BREATH;
+            case "DRAGON_BREATH" -> DragonBreathParticleEffect.of(ParticleTypes.DRAGON_BREATH, 1.0f);
             case "ENCHANT" -> ParticleTypes.ENCHANT;
             case "CRIT" -> ParticleTypes.CRIT;
             case "HAPPY" -> ParticleTypes.HAPPY_VILLAGER;
@@ -72,7 +73,7 @@ public class MyCosmeticsClient implements ClientModInitializer {
         if (effect != null && client.player.age % 2 == 0) {
             double rx = (client.world.random.nextDouble() - 0.5) * 0.7;
             double rz = (client.world.random.nextDouble() - 0.5) * 0.7;
-            client.world.addParticle(effect, client.player.getX() + rx, client.player.getY() + 0.15, client.player.getZ() + rz, 0, 0.03, 0);
+            client.world.addParticleClient(effect, client.player.getX() + rx, client.player.getY() + 0.15, client.player.getZ() + rz, 0, 0.03, 0);
         }
     }
 }
