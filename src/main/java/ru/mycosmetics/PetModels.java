@@ -22,8 +22,8 @@ public class PetModels {
             float u = x / (float) S;
             for (int y = 0; y < S; y++) {
                 float v = y / (float) S;
-                float edge = 1.0f - 0.22f * (Math.abs(u - 0.5f) * 2.0f + Math.abs(v - 0.5f) * 2.0f) * 0.5f;
-                float fur = 0.93f + 0.07f * MathHelper.sin(u * 56.0f) * MathHelper.cos(v * 56.0f);
+                float edge = 1.0f - 0.24f * (Math.abs(u - 0.5f) * 2.0f + Math.abs(v - 0.5f) * 2.0f) * 0.5f;
+                float fur = 0.92f + 0.08f * MathHelper.sin(u * 64.0f) * MathHelper.cos(v * 64.0f);
                 int r = (int) MathHelper.clamp(MathHelper.lerp(v * 0.5f, p[0], p[3]) * edge * fur, 0, 255);
                 int g = (int) MathHelper.clamp(MathHelper.lerp(v * 0.5f, p[1], p[4]) * edge * fur, 0, 255);
                 int b = (int) MathHelper.clamp(MathHelper.lerp(v * 0.5f, p[2], p[5]) * edge * fur, 0, 255);
@@ -43,11 +43,11 @@ public class PetModels {
         m.scale(1.65f, 1.65f, 1.65f);
 
         float hover = MathHelper.sin(age * 0.14f) * 0.035f;
-        float bob = walkSpeed > 0.05f ? Math.abs(MathHelper.sin(age * 0.45f)) * 0.035f : hover;
+        float bob = walkSpeed > 0.05f ? Math.abs(MathHelper.sin(age * 0.45f)) * 0.03f : hover;
         float headNod = MathHelper.sin(age * 0.12f) * 5.0f;
-        float headTurn = MathHelper.cos(age * 0.08f) * 9.0f;
-        float leg = walkSpeed > 0.05f ? MathHelper.sin(age * 0.45f) * 0.055f : 0.0f;
-        float wag = MathHelper.sin(age * 0.22f) * 24.0f;
+        float headTurn = MathHelper.cos(age * 0.08f) * 8.0f;
+        float leg = walkSpeed > 0.05f ? MathHelper.sin(age * 0.45f) * 0.05f : 0.0f;
+        float wag = MathHelper.sin(age * 0.22f) * 22.0f;
 
         m.translate(0.0f, -bob, 0.0f);
 
@@ -73,39 +73,6 @@ public class PetModels {
             hdBox(m, pr, tex, 15728880, -0.07f, -0.10f, -0.132f, 0.02f, -0.07f, -0.122f, 255, 255, 255);
             hdBox(m, pr, tex, light, -0.11f, 0.16f, -0.06f + leg, -0.02f, 0.30f, 0.06f + leg, 255, 255, 255);
             hdBox(m, pr, tex, light, 0.02f, 0.16f, -0.06f - leg, 0.11f, 0.30f, 0.06f - leg, 255, 255, 255);
-        } else if ("MINI_ROBOT".equals(style) || "MINI_GOLEM".equals(style)) {
-            // Квадратный робот/голем с антенной, массивными плечами и светящимся визором
-            hdBox(m, pr, tex, light, -0.13f, -0.02f, -0.10f, 0.13f, 0.18f, 0.10f, 255, 255, 255);
-            hdBox(m, pr, tex, 15728880, -0.05f, 0.03f, -0.11f, 0.05f, 0.11f, -0.095f, p[6], p[7], p[8]);
-            hdBox(m, pr, tex, light, -0.10f, -0.18f, -0.09f, 0.10f, -0.03f, 0.09f, p[3], p[4], p[5]);
-            hdBox(m, pr, tex, 15728880, -0.07f, -0.13f, -0.10f, 0.07f, -0.08f, -0.085f, p[6], p[7], p[8]);
-            hdBox(m, pr, tex, light, -0.01f, -0.26f, -0.01f, 0.01f, -0.18f, 0.01f, 90, 95, 110);
-            hdBox(m, pr, tex, 15728880, -0.025f, -0.29f, -0.025f, 0.025f, -0.26f, 0.025f, p[6], p[7], p[8]);
-            hdBox(m, pr, tex, light, -0.19f, -0.02f, -0.05f - leg, -0.13f, 0.16f, 0.05f - leg, p[3], p[4], p[5]);
-            hdBox(m, pr, tex, light, 0.13f, -0.02f, -0.05f + leg, 0.19f, 0.16f, 0.05f + leg, p[3], p[4], p[5]);
-            hdBox(m, pr, tex, light, -0.09f, 0.18f, -0.05f + leg, -0.02f, 0.30f, 0.05f + leg, 60, 65, 75);
-            hdBox(m, pr, tex, light, 0.02f, 0.18f, -0.05f - leg, 0.09f, 0.30f, 0.05f - leg, 60, 65, 75);
-        } else if ("SLIME".equals(style) || "GHOST".equals(style) || "WISP".equals(style)) {
-            // Желейный куб/дух со светящимся ядром внутри и парящими хвостами
-            float squish = 1.0f + MathHelper.sin(age * 0.25f) * 0.08f;
-            m.push();
-            m.scale(squish, 2.0f - squish, squish);
-            hdBox(m, pr, tex, 15728880, -0.14f, -0.08f, -0.14f, 0.14f, 0.18f, 0.14f, p[0], p[1], p[2]);
-            hdBox(m, pr, tex, 15728880, -0.07f, 0.00f, -0.07f, 0.07f, 0.11f, 0.07f, p[6], p[7], p[8]);
-            hdBox(m, pr, tex, 15728880, -0.08f, -0.01f, -0.148f, -0.03f, 0.04f, -0.135f, 20, 20, 30);
-            hdBox(m, pr, tex, 15728880, 0.03f, -0.01f, -0.148f, 0.08f, 0.04f, -0.135f, 20, 20, 30);
-            m.pop();
-        } else if ("CUBE".equals(style) || "STAR_PET".equals(style)) {
-            // Магический куб/звезда с двумя вращающимися орбитальными кольцами
-            m.push();
-            m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(age * 3.0f));
-            m.multiply(RotationAxis.POSITIVE_X.rotationDegrees(25.0f));
-            hdBox(m, pr, tex, 15728880, -0.10f, -0.10f, -0.10f, 0.10f, 0.10f, 0.10f, p[0], p[1], p[2]);
-            hdBox(m, pr, tex, 15728880, -0.18f, -0.015f, -0.18f, 0.18f, 0.015f, -0.15f, p[6], p[7], p[8]);
-            hdBox(m, pr, tex, 15728880, -0.18f, -0.015f, 0.15f, 0.18f, 0.015f, 0.18f, p[6], p[7], p[8]);
-            hdBox(m, pr, tex, 15728880, -0.18f, -0.015f, -0.15f, -0.15f, 0.015f, 0.15f, p[3], p[4], p[5]);
-            hdBox(m, pr, tex, 15728880, 0.15f, -0.015f, -0.15f, 0.18f, 0.015f, 0.15f, p[3], p[4], p[5]);
-            m.pop();
         } else if ("AXOLOTL_PET".equals(style)) {
             hdBox(m, pr, tex, light, -0.085f, 0.08f, -0.14f, 0.085f, 0.19f, 0.14f, 255, 255, 255);
             hdBox(m, pr, tex, light, -0.015f, 0.04f, -0.10f, 0.015f, 0.08f, 0.14f, p[3], p[4], p[5]);
@@ -172,7 +139,6 @@ public class PetModels {
             hdBox(m, pr, tex, 15728880, -0.22f, 0.04f, -0.03f, 0.22f, 0.06f, 0.03f, p[6], p[7], p[8]);
             hdBox(m, pr, tex, 15728880, -0.03f, 0.04f, -0.22f, 0.03f, 0.06f, 0.22f, p[6], p[7], p[8]);
         } else {
-            // Котёнок / Лисёнок с подвижной головой, ушками, лапками и пушистым хвостом
             hdBox(m, pr, tex, light, -0.09f, 0.06f, -0.13f, 0.09f, 0.20f, 0.13f, 255, 255, 255);
             hdBox(m, pr, tex, light, -0.08f, 0.14f, -0.135f, 0.08f, 0.205f, 0.11f, p[3], p[4], p[5]);
             hdBox(m, pr, tex, light, -0.095f, 0.05f, -0.138f, 0.095f, 0.075f, 0.138f, p[6], p[7], p[8]);
