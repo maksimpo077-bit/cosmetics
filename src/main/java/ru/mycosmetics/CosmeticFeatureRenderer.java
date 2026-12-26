@@ -2,7 +2,7 @@ package ru.mycosmetics;
 
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.OverlayTexture;
-import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
@@ -27,7 +27,7 @@ public class CosmeticFeatureRenderer extends FeatureRenderer<PlayerEntityRenderS
     public void render(MatrixStack matrices, OrderedRenderCommandQueue queue, int light, PlayerEntityRenderState state, float limbAngle, float limbDistance) {
         MinecraftClient client = MinecraftClient.getInstance();
         if (client.player == null || state.invisible) return;
-        if (!state.name.equals(client.player.getName().getString())) return;
+        if (state.playerName != null && !state.playerName.getString().equals(client.player.getName().getString())) return;
 
         CosmeticConfig cfg = CosmeticConfig.INSTANCE;
         VertexConsumerProvider.Immediate immediate = client.getBufferBuilders().getEntityVertexConsumers();
@@ -37,7 +37,7 @@ public class CosmeticFeatureRenderer extends FeatureRenderer<PlayerEntityRenderS
             if (wingTex == null) wingTex = DEFAULT_WHITE;
 
             float flap = MathHelper.sin(state.age * 0.25f) * 0.35f + 0.45f;
-            if (state.isGliding || !state.onGround) flap = MathHelper.sin(state.age * 0.65f) * 0.55f + 0.65f;
+            if (state.isGliding) flap = MathHelper.sin(state.age * 0.65f) * 0.55f + 0.65f;
 
             renderWing(matrices, immediate, wingTex, light, flap, true);
             renderWing(matrices, immediate, wingTex, light, flap, false);
@@ -98,7 +98,7 @@ public class CosmeticFeatureRenderer extends FeatureRenderer<PlayerEntityRenderS
 
     private void drawQuad(MatrixStack matrices, VertexConsumerProvider provider, Identifier tex, int light,
                           float x1, float y1, float x2, float y2, int r, int g, int b, int a) {
-        VertexConsumer vc = provider.getBuffer(RenderLayer.getEntityTranslucent(tex));
+        VertexConsumer vc = provider.getBuffer(RenderLayers.entityTranslucent(tex));
         Matrix4f mat = matrices.peek().getPositionMatrix();
 
         vc.vertex(mat, x1, y1, 0).color(r, g, b, a).texture(0, 0).overlay(OverlayTexture.DEFAULT_UV).light(light).normal(0, 0, 1);
