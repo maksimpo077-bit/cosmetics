@@ -489,4 +489,55 @@ public class CosmeticFeatureRenderer extends FeatureRenderer<PlayerEntityRenderS
                 float sp = len * 0.48f;
                 boxStatic(
                     matrices, pr, 15728880,
-                    left ? -sp - 0.025f : sp, 0.032f, -0.00
+                                        left ? -sp - 0.025f : sp, 0.032f, -0.006f,
+                    left ? -sp : sp + 0.025f, 0.075f, 0.006f,
+                    c2[0], c2[1], c2[2]
+                );
+            }
+            matrices.pop();
+        }
+        matrices.pop();
+    }
+
+    private static void renderCustomWing(MatrixStack matrices, VertexConsumerProvider pr, Identifier tex, int light, float angle, boolean left) {
+        matrices.push();
+        matrices.translate(left ? -0.07f : 0.07f, 0.16f, 0.14f);
+        matrices.multiply(RotationAxis.POSITIVE_Y.rotation(left ? angle : -angle));
+        matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(left ? 10.0f : -10.0f));
+        if (left) drawQuad(matrices, pr, tex, light, -0.95f, -0.28f, 0.0f, 0.62f, 255, 255, 255, 245);
+        else drawQuad(matrices, pr, tex, light, 0.0f, -0.28f, 0.95f, 0.62f, 255, 255, 255, 245);
+        matrices.pop();
+    }
+
+    private static void drawQuad(MatrixStack matrices, VertexConsumerProvider pr, Identifier tex, int light, float x1, float y1, float x2, float y2, int r, int g, int b, int a) {
+        VertexConsumer vc = pr.getBuffer(RenderLayers.entityTranslucent(tex));
+        Matrix4f m = matrices.peek().getPositionMatrix();
+        vc.vertex(m, x1, y1, 0).color(r, g, b, a).texture(0, 0).overlay(OverlayTexture.DEFAULT_UV).light(light).normal(0, 0, 1);
+        vc.vertex(m, x1, y2, 0).color(r, g, b, a).texture(0, 1).overlay(OverlayTexture.DEFAULT_UV).light(light).normal(0, 0, 1);
+        vc.vertex(m, x2, y2, 0).color(r, g, b, a).texture(1, 1).overlay(OverlayTexture.DEFAULT_UV).light(light).normal(0, 0, 1);
+        vc.vertex(m, x2, y1, 0).color(r, g, b, a).texture(1, 0).overlay(OverlayTexture.DEFAULT_UV).light(light).normal(0, 0, 1);
+        vc.vertex(m, x2, y1, 0).color(r, g, b, a).texture(1, 0).overlay(OverlayTexture.DEFAULT_UV).light(light).normal(0, 0, -1);
+        vc.vertex(m, x2, y2, 0).color(r, g, b, a).texture(1, 1).overlay(OverlayTexture.DEFAULT_UV).light(light).normal(0, 0, -1);
+        vc.vertex(m, x1, y2, 0).color(r, g, b, a).texture(0, 1).overlay(OverlayTexture.DEFAULT_UV).light(light).normal(0, 0, -1);
+        vc.vertex(m, x1, y1, 0).color(r, g, b, a).texture(0, 0).overlay(OverlayTexture.DEFAULT_UV).light(light).normal(0, 0, -1);
+    }
+
+    private static void boxStatic(MatrixStack matrices, VertexConsumerProvider pr, int light, float x1, float y1, float z1, float x2, float y2, float z2, int r, int g, int b) {
+        VertexConsumer vc = pr.getBuffer(RenderLayers.entityTranslucent(getWhite()));
+        Matrix4f m = matrices.peek().getPositionMatrix();
+        quad(vc, m, x1, y1, z2, x2, y1, z2, x2, y2, z2, x1, y2, z2, (int) (r * 0.95f), (int) (g * 0.95f), (int) (b * 0.95f), 255, light);
+        quad(vc, m, x2, y1, z1, x1, y1, z1, x1, y2, z1, x2, y2, z1, (int) (r * 0.95f), (int) (g * 0.95f), (int) (b * 0.95f), 255, light);
+        quad(vc, m, x1, y1, z1, x1, y1, z2, x1, y2, z2, x1, y2, z1, (int) (r * 0.82f), (int) (g * 0.82f), (int) (b * 0.82f), 255, light);
+        quad(vc, m, x2, y1, z2, x2, y1, z1, x2, y2, z1, x2, y2, z2, (int) (r * 0.82f), (int) (g * 0.82f), (int) (b * 0.82f), 255, light);
+        quad(vc, m, x1, y1, z1, x2, y1, z1, x2, y1, z2, x1, y1, z2, r, g, b, 255, light);
+        quad(vc, m, x1, y2, z2, x2, y2, z2, x2, y2, z1, x1, y2, z1, (int) (r * 0.68f), (int) (g * 0.68f), (int) (b * 0.68f), 255, light);
+    }
+
+    private static void quad(VertexConsumer vc, Matrix4f m, float x1, float y1, float z1, float x2, float y2, float z2, float x3, float y3, float z3, float x4, float y4, float z4, int r, int g, int b, int a, int light) {
+        vc.vertex(m, x1, y1, z1).color(r, g, b, a).texture(0, 0).overlay(OverlayTexture.DEFAULT_UV).light(light).normal(0, 1, 0);
+        vc.vertex(m, x2, y2, z2).color(r, g, b, a).texture(1, 0).overlay(OverlayTexture.DEFAULT_UV).light(light).normal(0, 1, 0);
+        vc.vertex(m, x3, y3, z3).color(r, g, b, a).texture(1, 1).overlay(OverlayTexture.DEFAULT_UV).light(light).normal(0, 1, 0);
+        vc.vertex(m, x4, y4, z4).color(r, g, b, a).texture(0, 1).overlay(OverlayTexture.DEFAULT_UV).light(light).normal(0, 1, 0);
+    }
+}
+
