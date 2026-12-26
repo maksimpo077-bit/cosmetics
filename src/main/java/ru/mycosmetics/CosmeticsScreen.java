@@ -1,15 +1,16 @@
 package ru.mycosmetics;
 
+import net.minecraft.client.gl.RenderPipelines;
+import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.ingame.InventoryScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
-import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.RenderLayers;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
+import java.util.ArrayList;
 import java.util.List;
 
 public class CosmeticsScreen extends Screen {
@@ -23,7 +24,7 @@ public class CosmeticsScreen extends Screen {
     private static final int CARD_H = 52;
 
     private record CardEntry(int x, int y, int w, int h, CosmeticPalettes.ItemDef item) {}
-    private final java.util.List<CardEntry> cards = new java.util.ArrayList<>();
+    private final List<CardEntry> cards = new ArrayList<>();
 
     public CosmeticsScreen(Screen parent) {
         super(Text.literal("My Cosmetics"));
@@ -95,7 +96,7 @@ public class CosmeticsScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(net.minecraft.client.gui.Click click, boolean doubled) {
+    public boolean mouseClicked(Click click, boolean doubled) {
         if (super.mouseClicked(click, doubled)) return true;
         if (click.button() == 0) {
             double mx = click.x();
@@ -112,6 +113,13 @@ public class CosmeticsScreen extends Screen {
         return false;
     }
 
+    private void drawRectBorder(DrawContext ctx, int x, int y, int w, int h, int color) {
+        ctx.fill(x, y, x + w, y + 1, color);
+        ctx.fill(x, y + h - 1, x + w, y + h, color);
+        ctx.fill(x, y + 1, x + 1, y + h - 1, color);
+        ctx.fill(x + w - 1, y + 1, x + w, y + h - 1, color);
+    }
+
     @Override
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
         super.render(ctx, mouseX, mouseY, delta);
@@ -126,22 +134,19 @@ public class CosmeticsScreen extends Screen {
             int bg = equipped ? 0xCC2A1B4A : (hovered ? 0xCC262A36 : 0xB814161D);
             int border = equipped ? 0xFF9D4EDD : (hovered ? 0xFF6C7A96 : 0xFF343A46);
             ctx.fill(c.x, c.y, c.x + c.w, c.y + c.h, bg);
-            ctx.drawBorder(c.x, c.y, c.w, c.h, border);
+            drawRectBorder(ctx, c.x, c.y, c.w, c.h, border);
+
+            int iconW = c.w - 12;
+            int iconH = c.h - 8;
 
             Identifier baseTex = TextureManager.getBaseTexture(c.item);
             if (baseTex != null) {
-                int iconW = c.w - 12;
-                int iconH = c.h - 8;
-                RenderLayer layer = RenderLayers.entityTranslucent(baseTex);
-                ctx.drawTexture(layer, baseTex, c.x + 6, c.y + 4, 0f, 0f, iconW, iconH, iconW, iconH);
+                ctx.drawTexture(RenderPipelines.GUI_TEXTURED, baseTex, c.x + 6, c.y + 4, 0f, 0f, iconW, iconH, iconW, iconH);
             }
 
             Identifier glowTex = TextureManager.getGlowTexture(c.item);
             if (glowTex != null) {
-                int iconW = c.w - 12;
-                int iconH = c.h - 8;
-                RenderLayer glowLayer = RenderLayers.entityTranslucent(glowTex);
-                ctx.drawTexture(glowLayer, glowTex, c.x + 6, c.y + 4, 0f, 0f, iconW, iconH, iconW, iconH);
+                ctx.drawTexture(RenderPipelines.GUI_TEXTURED, glowTex, c.x + 6, c.y + 4, 0f, 0f, iconW, iconH, iconW, iconH);
             }
 
             if (equipped) {
@@ -161,7 +166,7 @@ public class CosmeticsScreen extends Screen {
             if (activeItem != null) {
                 Identifier tex = TextureManager.getBaseTexture(activeItem);
                 if (tex != null) {
-                    ctx.drawTexture(RenderLayers.entityTranslucent(tex), tex, width - 145, height - 76, 0f, 0f, 28, 28, 28, 28);
+                    ctx.drawTexture(RenderPipelines.GUI_TEXTURED, tex, width - 145, height - 76, 0f, 0f, 28, 28, 28, 28);
                 }
             }
         }
