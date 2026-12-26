@@ -362,7 +362,7 @@ public class CosmeticFeatureRenderer extends FeatureRenderer<PlayerEntityRenderS
             matrices.pop();
         }
 
-        if (cfg.petStyle != null && !"NONE".equals(cfg.petStyle)) renderDetailedPet(matrices, imm, cfg.petStyle, light, state.age, state.handSwinging, limbDistance);
+                if (cfg.petStyle != null && !"NONE".equals(cfg.petStyle)) renderDetailedPet(matrices, imm, cfg.petStyle, light, state.age, client.player.handSwinging, limbDistance);
         imm.draw();
     }
 
