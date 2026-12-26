@@ -224,7 +224,7 @@ public class CosmeticFeatureRenderer extends FeatureRenderer<PlayerEntityRenderS
             if ("CUSTOM".equals(cfg.wingStyle)) {
                 Identifier tex = TextureManager.getTexture("wings", cfg.selectedWingFile);
                 if (tex != null) { renderCustomWing(matrices, imm, tex, light, flap, true); renderCustomWing(matrices, imm, tex, light, flap, false); }
-            } else { renderSculptedWing(matrices, imm, cfg.wingStyle, light            } else { renderSculptedWing(matrices, imm, cfg.wingStyle, light, state.age, flap, true); renderSculptedWing(matrices, imm, cfg.wingStyle, light, state.age, flap, false); }
+                    } else { renderSculptedWing(matrices, imm, cfg.wingStyle, light, state.age, flap, true); renderSculptedWing(matrices, imm, cfg.wingStyle, light, state.age, flap, false); }
         }
 
         if (cfg.backStyle != null && !"NONE".equals(cfg.backStyle)) {
