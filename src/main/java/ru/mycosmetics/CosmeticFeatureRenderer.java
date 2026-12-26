@@ -172,71 +172,140 @@ public class CosmeticFeatureRenderer extends FeatureRenderer<PlayerEntityRenderS
         };
     }
 
+    private static int blend(int cA, int cB, double t) {
+        t = Math.max(0.0, Math.min(1.0, t));
+        int r = (int) (((cA >> 16) & 0xFF) * (1.0 - t) + ((cB >> 16) & 0xFF) * t);
+        int g = (int) (((cA >> 8) & 0xFF) * (1.0 - t) + ((cB >> 8) & 0xFF) * t);
+        int b = (int) ((cA & 0xFF) * (1.0 - t) + (cB & 0xFF) * t);
+        return (r << 16) | (g << 8) | b;
+    }
+
+    private static int withAlpha(int rgb, double alpha) {
+        int a = (int) (Math.max(0.0, Math.min(1.0, alpha)) * 255.0);
+        return (a << 24) | (rgb & 0x00FFFFFF);
+    }
+
     public static Identifier getItemIcon(String id) {
         if (ICONS.containsKey(id)) return ICONS.get(id);
-        NativeImage img = new NativeImage(64, 64, true);
+        int S = 512;
+        NativeImage img = new NativeImage(S, S, true);
         int[] p = getPalette(id);
-        int c0 = 0xFF000000 | (p[0] << 16) | (p[1] << 8) | p[2];
-        int c1 = 0xFF000000 | (p[3] << 16) | (p[4] << 8) | p[5];
-        int c2 = 0xFF000000 | (p[6] << 16) | (p[7] << 8) | p[8];
-        for (int x = 0; x < 64; x++) {
-            for (int y = 0; y < 64; y++) {
-                double u = x / 64.0, v = y / 64.0, symU = Math.abs(u - 0.5) * 2.0;
+        int c0 = (p[0] << 16) | (p[1] << 8) | p[2];
+        int c1 = (p[3] << 16) | (p[4] << 8) | p[5];
+        int c2 = (p[6] << 16) | (p[7] << 8) | p[8];
+        double aa = 0.004;
+
+        for (int x = 0; x < S; x++) {
+            for (int y = 0; y < S; y++) {
+                double u = (x + 0.5) / S, v = (y + 0.5) / S, symU = Math.abs(u - 0.5) * 2.0;
                 int col = 0x00000000;
+
                 if (id.startsWith("VALKYRIE") || id.startsWith("ABYSS") || id.startsWith("ROSE") || id.startsWith("PREDATOR") || id.startsWith("MECHA") || id.startsWith("THORN") || id.startsWith("PHOENIX") || id.startsWith("FROST") || id.startsWith("SHADOW") || id.startsWith("SAKURA") || id.startsWith("SOLAR") || id.startsWith("VOID") || id.startsWith("EMERALD") || id.startsWith("RUBY") || id.startsWith("SAPPHIRE") || id.startsWith("AMETHYST") || id.startsWith("CYBER_PINK") || id.startsWith("TOXIC") || id.startsWith("ANGEL_DARK") || id.startsWith("ASTRAL")) {
-                    double len = 0.92 - v * 0.45 + Math.sin(v * 22.0) * 0.06;
-                    if (symU > 0.12 && symU < len && v > 0.16 && v < 0.84) {
+                    double len = 0.92 - v * 0.45 + Math.sin(v * 24.0) * 0.045;
+                    double edge = Math.min(Math.min(symU - 0.12, len - symU), Math.min(v - 0.16, 0.84 - v));
+                    if (edge > -aa) {
                         double r = (symU - 0.12) / Math.max(0.01, len - 0.12);
-                        col = r < 0.35 ? c0 : (r < 0.72 ? c1 : c2);
+                        int grad = r < 0.55 ? blend(c0, c1, r / 0.55) : blend(c1, c2, (r - 0.55) / 0.45);
+                        double feather = 0.85 + 0.15 * Math.sin(v * 48.0);
+                        col = withAlpha(blend(0x000000, grad, feather), (edge + aa) / (2.0 * aa));
                     }
                 } else if (id.startsWith("KATANAS")) {
-                    if ((Math.abs((u - 0.5) - (v - 0.5)) < 0.055 || Math.abs((u - 0.5) + (v - 0.5)) < 0.055) && v > 0.14 && v < 0.86) col = v > 0.68 ? 0xFF263238 : (v > 0.62 ? c2 : c1);
+                    double d1 = 0.048 - Math.abs((u - 0.5) - (v - 0.5));
+                    double d2 = 0.048 - Math.abs((u - 0.5) + (v - 0.5));
+                    double edge = Math.min(Math.max(d1, d2), Math.min(v - 0.14, 0.86 - v));
+                    if (edge > -aa) {
+                        int base = v > 0.68 ? 0x263238 : (v > 0.61 ? c2 : blend(c0, c1, v / 0.61));
+                        col = withAlpha(base, (edge + aa) / (2.0 * aa));
+                    }
                 } else if (id.startsWith("SCYTHE") || id.startsWith("AXE")) {
-                    if (Math.abs((u - 0.38) - (v - 0.5) * 0.35) < 0.04 && v > 0.14 && v < 0.88) col = c0;
-                    if (v > 0.14 && v < 0.30 && u > 0.28 && u < 0.82) col = v > 0.23 ? c2 : c1;
+                    double eHandle = Math.min(0.032 - Math.abs((u - 0.38) - (v - 0.5) * 0.35), Math.min(v - 0.14, 0.88 - v));
+                    double eBlade = Math.min(Math.min(v - 0.14, 0.30 - v), Math.min(u - 0.28, 0.82 - u));
+                    double edge = Math.max(eHandle, eBlade);
+                    if (edge > -aa) {
+                        int base = eBlade > eHandle ? blend(c1, c2, (v - 0.14) / 0.16) : c0;
+                        col = withAlpha(base, (edge + aa) / (2.0 * aa));
+                    }
                 } else if (id.startsWith("BACKPACK") || id.startsWith("JETPACK") || id.startsWith("QUIVER")) {
-                    if (u > 0.26 && u < 0.74 && v > 0.20 && v < 0.82) col = v < 0.36 ? c1 : (Math.abs(u - 0.5) < 0.06 ? c2 : c0);
+                    double edge = Math.min(Math.min(u - 0.26, 0.74 - u), Math.min(v - 0.20, 0.82 - v));
+                    if (edge > -aa) {
+                        int base = v < 0.36 ? c1 : (Math.abs(u - 0.5) < 0.05 ? c2 : blend(c0, c1, (v - 0.20) / 0.62));
+                        col = withAlpha(base, (edge + aa) / (2.0 * aa));
+                    }
                 } else if (id.startsWith("GREATSWORD") || id.startsWith("TRIDENT") || id.startsWith("GUITAR")) {
-                    if (Math.abs(u - 0.5) < 0.07 && v > 0.14 && v < 0.86) col = v > 0.66 ? c2 : (Math.abs(u - 0.5) < 0.03 ? c1 : c0);
+                    double edge = Math.min(0.065 - Math.abs(u - 0.5), Math.min(v - 0.14, 0.86 - v));
+                    if (edge > -aa) {
+                        int base = v > 0.66 ? c2 : blend(c0, c1, 1.0 - Math.abs(u - 0.5) / 0.065);
+                        col = withAlpha(base, (edge + aa) / (2.0 * aa));
+                    }
                 } else if (id.startsWith("CAPE_")) {
-                    if (u > 0.28 && u < 0.72 && v > 0.14 && v < 0.88) col = v > 0.70 ? c2 : (v > 0.42 ? c1 : c0);
+                    double edge = Math.min(Math.min(u - 0.28, 0.72 - u), Math.min(v - 0.14, 0.88 - v));
+                    if (edge > -aa) {
+                        double t = (v - 0.14) / 0.74;
+                        int base = t < 0.6 ? blend(c0, c1, t / 0.6) : blend(c1, c2, (t - 0.6) / 0.4);
+                        col = withAlpha(base, (edge + aa) / (2.0 * aa));
+                    }
                 } else if (id.startsWith("CAT_EARS") || id.startsWith("HORNS")) {
-                    if (v > 0.22 && v < 0.76 && ((u > 0.18 && u < 0.40) || (u > 0.60 && u < 0.82))) col = v < 0.42 ? c2 : c0;
+                    double eL = Math.min(Math.min(u - 0.18, 0.40 - u), Math.min(v - 0.22, 0.76 - v));
+                    double eR = Math.min(Math.min(u - 0.60, 0.82 - u), Math.min(v - 0.22, 0.76 - v));
+                    double edge = Math.max(eL, eR);
+                    if (edge > -aa) {
+                        int base = blend(c2, c0, (v - 0.22) / 0.54);
+                        col = withAlpha(base, (edge + aa) / (2.0 * aa));
+                    }
                 } else if (id.startsWith("HALO")) {
                     double dist = Math.hypot((u - 0.5) * 1.1, (v - 0.5) * 2.2);
-                    if (dist > 0.45 && dist < 0.75) col = c1;
+                    double edge = 0.14 - Math.abs(dist - 0.60);
+                    if (edge > -aa) col = withAlpha(blend(c0, c2, u), (edge + aa) / (2.0 * aa));
                 } else if (id.startsWith("CROWN") || id.startsWith("TOPHAT") || id.startsWith("HEADPHONES")) {
-                    if (u > 0.20 && u < 0.80 && v > 0.30 && v < 0.72) col = v > 0.52 ? c0 : c1;
+                    double edge = Math.min(Math.min(u - 0.20, 0.80 - u), Math.min(v - 0.30, 0.72 - v));
+                    if (edge > -aa) col = withAlpha(blend(c1, c0, (v - 0.30) / 0.42), (edge + aa) / (2.0 * aa));
                 } else if (id.startsWith("VISOR")) {
-                    if (u > 0.16 && u < 0.84 && v > 0.36 && v < 0.64) col = (u < 0.22 || u > 0.78 || v < 0.41 || v > 0.59) ? c0 : c1;
+                    double edge = Math.min(Math.min(u - 0.16, 0.84 - u), Math.min(v - 0.36, 0.64 - v));
+                    if (edge > -aa) {
+                        boolean frame = u < 0.22 || u > 0.78 || v < 0.41 || v > 0.59;
+                        col = withAlpha(frame ? c0 : blend(c1, c2, u), (edge + aa) / (2.0 * aa));
+                    }
                 } else if (id.endsWith("CHAIN")) {
                     double dist = Math.hypot(u - 0.5, v - 0.42);
-                    if (dist > 0.22 && dist < 0.32 && v < 0.65) col = c0;
-                    if (u > 0.42 && u < 0.58 && v >= 0.62 && v < 0.82) col = (u > 0.46 && u < 0.54 && v > 0.66 && v < 0.78) ? c2 : c1;
+                    double eRing = Math.min(0.055 - Math.abs(dist - 0.27), 0.65 - v);
+                    double ePend = Math.min(Math.min(u - 0.42, 0.58 - u), Math.min(v - 0.62, 0.82 - v));
+                    double edge = Math.max(eRing, ePend);
+                    if (edge > -aa) col = withAlpha(ePend > eRing ? blend(c1, c2, (v - 0.62) / 0.20) : c0, (edge + aa) / (2.0 * aa));
                 } else if (id.startsWith("CHOKER")) {
-                    if (u > 0.18 && u < 0.82 && v > 0.42 && v < 0.58) col = c0;
-                    if (v > 0.32 && v <= 0.42 && (Math.abs(u - 0.30) < 0.04 || Math.abs(u - 0.50) < 0.04 || Math.abs(u - 0.70) < 0.04)) col = c1;
+                    double edge = Math.min(Math.min(u - 0.18, 0.82 - u), Math.min(v - 0.42, 0.58 - v));
+                    if (edge > -aa) col = withAlpha(Math.abs(u - 0.5) < 0.06 ? c1 : c0, (edge + aa) / (2.0 * aa));
                 } else if (id.startsWith("SCARF") || id.startsWith("BANDANA") || id.startsWith("TIE")) {
-                    if (u > 0.22 && u < 0.78 && v > 0.28 && v < 0.46) col = c0;
-                    if (u > 0.44 && u < 0.62 && v >= 0.46 && v < 0.80) col = v > 0.72 ? c2 : c1;
+                    double eTop = Math.min(Math.min(u - 0.22, 0.78 - u), Math.min(v - 0.28, 0.46 - v));
+                    double eTail = Math.min(Math.min(u - 0.44, 0.62 - u), Math.min(v - 0.46, 0.80 - v));
+                    double edge = Math.max(eTop, eTail);
+                    if (edge > -aa) col = withAlpha(eTail > eTop ? blend(c1, c2, (v - 0.46) / 0.34) : c0, (edge + aa) / (2.0 * aa));
                 } else if (id.contains("TAIL")) {
                     double wave = 0.5 + Math.sin(v * 6.0) * 0.14;
-                    if (Math.abs(u - wave) < 0.13 && v > 0.18 && v < 0.84) col = v > 0.66 ? c2 : (v > 0.42 ? c1 : c0);
+                    double edge = Math.min(0.13 - Math.abs(u - wave), Math.min(v - 0.18, 0.84 - v));
+                    if (edge > -aa) {
+                        double t = (v - 0.18) / 0.66;
+                        col = withAlpha(t < 0.5 ? blend(c0, c1, t * 2.0) : blend(c1, c2, (t - 0.5) * 2.0), (edge + aa) / (2.0 * aa));
+                    }
                 } else if (id.startsWith("BELT_")) {
-                    if (u > 0.18 && u < 0.82 && v > 0.42 && v < 0.60) col = Math.abs(u - 0.5) < 0.10 ? c1 : c0;
+                    double edge = Math.min(Math.min(u - 0.18, 0.82 - u), Math.min(v - 0.42, 0.60 - v));
+                    if (edge > -aa) col = withAlpha(Math.abs(u - 0.5) < 0.09 ? c1 : c0, (edge + aa) / (2.0 * aa));
                 } else if (id.startsWith("AURA_")) {
                     double dist = Math.hypot((u - 0.5) * 0.9, (v - 0.5) * 1.9);
-                    if (dist > 0.52 && dist < 0.78) col = u < 0.5 ? c0 : c1;
+                    double edge = 0.13 - Math.abs(dist - 0.65);
+                    if (edge > -aa) col = withAlpha(blend(c0, c1, u), (edge + aa) / (2.0 * aa));
                 } else if (id.startsWith("DRAGON") || id.startsWith("WISP") || id.startsWith("SLIME") || id.startsWith("GHOST") || id.startsWith("CUBE") || id.startsWith("MINI_")) {
-                    if (u > 0.28 && u < 0.72 && v > 0.28 && v < 0.72) col = (u > 0.38 && u < 0.62 && v > 0.38 && v < 0.62) ? c1 : c0;
+                    double dist = Math.hypot(u - 0.5, v - 0.5);
+                    double edge = 0.25 - dist;
+                    if (edge > -aa) col = withAlpha(blend(c1, c0, dist / 0.25), (edge + aa) / (2.0 * aa));
                 } else {
                     double dist = Math.hypot(u - 0.5, v - 0.5);
-                    if (dist < 0.32 && ((x / 4 + y / 4) % 2 == 0)) col = dist < 0.16 ? 0xFFFFEA00 : 0xFFFF4081;
+                    double edge = 0.26 - dist;
+                    if (edge > -aa) col = withAlpha(blend(0xFFEA00, 0xFF4081, dist / 0.26), (edge + aa) / (2.0 * aa));
                 }
                 img.setColorArgb(x, y, col);
             }
         }
-        Identifier texId = Identifier.of("mycosmetics", "icon_v5_" + id.toLowerCase());
+        Identifier texId = Identifier.of("mycosmetics", "icon_uhd_" + id.toLowerCase());
         MinecraftClient.getInstance().getTextureManager().registerTexture(texId, new NativeImageBackedTexture(texId::toString, img));
         ICONS.put(id, texId);
         return texId;
@@ -272,3 +341,116 @@ public class CosmeticFeatureRenderer extends FeatureRenderer<PlayerEntityRenderS
                 matrices.push(); matrices.translate(0.0f, 0.32f, 0.16f); matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(25.0f));
                 drawBox(matrices, immediate, light, -0.045f, -0.48f, -0.015f, 0.045f, 0.42f, 0.015f, p[0], p[1], p[2]);
                 drawBox(matrices, immediate, 15728880, -0.02f, -0.46f, -0.018f, 0.02f, 0.40f, 0.018f, p[3], p[4], p[5]);
+                drawBox(matrices, immediate, light, -0.11f, -0.52f, -0.03f, 0.11f, -0.48f, 0.03f, p[6], p[7], p[8]);
+                drawBox(matrices, immediate, light, -0.025f, -0.72f, -0.02f, 0.025f, -0.52f, 0.02f, 35, 30, 28);
+                matrices.pop();
+            } else if (cfg.backStyle.startsWith("BACKPACK") || cfg.backStyle.startsWith("JETPACK") || cfg.backStyle.startsWith("QUIVER")) {
+                matrices.push(); matrices.translate(0.0f, 0.34f, 0.20f);
+                drawBox(matrices, immediate, light, -0.19f, -0.22f, -0.06f, 0.19f, 0.22f, 0.11f, p[0], p[1], p[2]);
+                drawBox(matrices, immediate, light, -0.20f, -0.24f, -0.07f, 0.20f, -0.11f, 0.12f, p[3], p[4], p[5]);
+                drawBox(matrices, immediate, 15728880, -0.12f, -0.24f, 0.115f, -0.08f, 0.22f, 0.135f, p[6], p[7], p[8]);
+                drawBox(matrices, immediate, 15728880, 0.08f, -0.24f, 0.115f, 0.12f, 0.22f, 0.135f, p[6], p[7], p[8]);
+                matrices.pop();
+            } else if ("SHIELD".equals(cfg.backStyle)) {
+                Identifier shieldTex = TextureManager.getTexture("shields", cfg.selectedBackFile);
+                if (shieldTex == null) shieldTex = getItemIcon("ABYSS");
+                matrices.push(); matrices.translate(0.0f, 0.38f, 0.16f); matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(15.0f));
+                drawBox(matrices, immediate, light, -0.30f, -0.36f, -0.015f, 0.30f, 0.36f, 0.005f, 60, 65, 75);
+                drawQuad(matrices, immediate, shieldTex, light, -0.28f, -0.34f, 0.28f, 0.34f, 255, 255, 255, 255);
+                matrices.pop();
+            } else if (cfg.backStyle.startsWith("CAPE")) {
+                Identifier capeTex = "CAPE_CUSTOM".equals(cfg.backStyle) ? TextureManager.getTexture("capes", cfg.selectedBackFile) : getItemIcon(cfg.backStyle);
+                if (capeTex == null) capeTex = getItemIcon("CAPE_ABYSS");
+                matrices.push(); matrices.translate(0.0f, 0.02f, 0.14f);
+                float swing = 12.0f + MathHelper.sin(state.age * 0.15f) * 4.0f + limbDistance * 35.0f;
+                matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(Math.min(swing, 65.0f)));
+                drawQuad(matrices, immediate, capeTex, light, -0.28f, 0.0f, 0.28f, 0.92f, 255, 255, 255, 255);
+                matrices.pop();
+            }
+        }
+
+        if (cfg.neckStyle != null && !"NONE".equals(cfg.neckStyle)) {
+            int[] p = getPalette(cfg.neckStyle);
+            matrices.push(); this.getContextModel().body.applyTransform(matrices);
+            if (cfg.neckStyle.endsWith("CHAIN")) {
+                drawBox(matrices, immediate, light, -0.16f, 0.00f, -0.14f, 0.16f, 0.035f, 0.14f, p[0], p[1], p[2]);
+                drawBox(matrices, immediate, light, -0.11f, 0.035f, -0.145f, -0.07f, 0.18f, -0.13f, p[3], p[4], p[5]);
+                drawBox(matrices, immediate, light, 0.07f, 0.035f, -0.145f, 0.11f, 0.18f, -0.13f, p[3], p[4], p[5]);
+                drawBox(matrices, immediate, light, -0.055f, 0.18f, -0.155f, 0.055f, 0.29f, -0.13f, p[0], p[1], p[2]);
+                drawBox(matrices, immediate, 15728880, -0.03f, 0.205f, -0.165f, 0.03f, 0.265f, -0.15f, p[6], p[7], p[8]);
+            } else if (cfg.neckStyle.startsWith("CHOKER")) {
+                drawBox(matrices, immediate, light, -0.18f, -0.02f, -0.15f, 0.18f, 0.045f, 0.15f, p[0], p[1], p[2]);
+                drawBox(matrices, immediate, 15728880, -0.025f, -0.005f, -0.185f, 0.025f, 0.03f, -0.15f, p[3], p[4], p[5]);
+                drawBox(matrices, immediate, 15728880, -0.12f, -0.005f, -0.18f, -0.07f, 0.03f, -0.15f, p[6], p[7], p[8]);
+                drawBox(matrices, immediate, 15728880, 0.07f, -0.005f, -0.18f, 0.12f, 0.03f, -0.15f, p[6], p[7], p[8]);
+            } else {
+                drawBox(matrices, immediate, light, -0.27f, -0.03f, -0.17f, 0.27f, 0.08f, 0.17f, p[0], p[1], p[2]);
+                drawBox(matrices, immediate, light, 0.04f, 0.08f, -0.18f, 0.17f, 0.36f, -0.14f, p[3], p[4], p[5]);
+                drawBox(matrices, immediate, light, 0.04f, 0.36f, -0.18f, 0.17f, 0.41f, -0.14f, p[6], p[7], p[8]);
+            }
+            matrices.pop();
+        }
+
+        if (cfg.headStyle != null && !"NONE".equals(cfg.headStyle)) {
+            int[] p = getPalette(cfg.headStyle);
+            matrices.push(); this.getContextModel().head.applyTransform(matrices);
+            if (cfg.headStyle.startsWith("HALO")) {
+                matrices.translate(0.0f, -0.62f + MathHelper.sin(state.age * 0.1f) * 0.03f, 0.0f);
+                matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(state.age * 2.5f));
+                drawBox(matrices, immediate, 15728880, -0.18f, -0.015f, -0.18f, 0.18f, 0.015f, -0.14f, p[3], p[4], p[5]);
+                drawBox(matrices, immediate, 15728880, -0.18f, -0.015f, 0.14f, 0.18f, 0.015f, 0.18f, p[3], p[4], p[5]);
+                drawBox(matrices, immediate, 15728880, -0.18f, -0.015f, -0.14f, -0.14f, 0.015f, 0.14f, p[0], p[1], p[2]);
+                drawBox(matrices, immediate, 15728880, 0.14f, -0.015f, -0.14f, 0.18f, 0.015f, 0.14f, p[0], p[1], p[2]);
+            } else if (cfg.headStyle.startsWith("CROWN") || cfg.headStyle.equals("TOPHAT")) {
+                drawBox(matrices, immediate, light, -0.26f, -0.55f, -0.26f, 0.26f, -0.49f, 0.26f, p[0], p[1], p[2]);
+                drawBox(matrices, immediate, light, -0.26f, -0.63f, -0.26f, -0.16f, -0.55f, -0.18f, p[3], p[4], p[5]);
+                drawBox(matrices, immediate, light, -0.05f, -0.65f, -0.26f, 0.05f, -0.55f, -0.18f, p[3], p[4], p[5]);
+                drawBox(matrices, immediate, light, 0.16f, -0.63f, -0.26f, 0.26f, -0.55f, -0.18f, p[3], p[4], p[5]);
+                drawBox(matrices, immediate, 15728880, -0.03f, -0.54f, -0.275f, 0.03f, -0.50f, -0.255f, p[6], p[7], p[8]);
+            } else if (cfg.headStyle.startsWith("VISOR") || cfg.headStyle.equals("HEADPHONES")) {
+                drawBox(matrices, immediate, light, -0.27f, -0.34f, -0.285f, 0.27f, -0.19f, -0.245f, p[0], p[1], p[2]);
+                drawBox(matrices, immediate, 15728880, -0.24f, -0.31f, -0.295f, 0.24f, -0.22f, -0.275f, p[3], p[4], p[5]);
+            } else if (cfg.headStyle.startsWith("CAT_EARS")) {
+                drawBox(matrices, immediate, light, -0.26f, -0.51f, -0.03f, 0.26f, -0.48f, 0.03f, 35, 35, 42);
+                drawBox(matrices, immediate, light, -0.24f, -0.62f, -0.04f, -0.08f, -0.50f, 0.04f, p[0], p[1], p[2]);
+                drawBox(matrices, immediate, light, -0.20f, -0.60f, -0.048f, -0.12f, -0.51f, -0.035f, p[3], p[4], p[5]);
+                drawBox(matrices, immediate, light, 0.08f, -0.62f, -0.04f, 0.24f, -0.50f, 0.04f, p[0], p[1], p[2]);
+                drawBox(matrices, immediate, light, 0.12f, -0.60f, -0.048f, 0.20f, -0.51f, -0.035f, p[3], p[4], p[5]);
+            } else {
+                drawBox(matrices, immediate, light, -0.25f, -0.56f, -0.07f, -0.15f, -0.49f, 0.03f, p[0], p[1], p[2]);
+                drawBox(matrices, immediate, light, -0.28f, -0.64f, -0.09f, -0.19f, -0.56f, -0.01f, p[3], p[4], p[5]);
+                drawBox(matrices, immediate, 15728880, -0.26f, -0.71f, -0.11f, -0.20f, -0.64f, -0.05f, p[6], p[7], p[8]);
+                drawBox(matrices, immediate, light, 0.15f, -0.56f, -0.07f, 0.25f, -0.49f, 0.03f, p[0], p[1], p[2]);
+                drawBox(matrices, immediate, light, 0.19f, -0.64f, -0.09f, 0.28f, -0.56f, -0.01f, p[3], p[4], p[5]);
+                drawBox(matrices, immediate, 15728880, 0.20f, -0.71f, -0.11f, 0.26f, -0.64f, -0.05f, p[6], p[7], p[8]);
+            }
+            matrices.pop();
+        }
+
+        if (cfg.waistStyle != null && !"NONE".equals(cfg.waistStyle)) {
+            int[] p = getPalette(cfg.waistStyle);
+            matrices.push(); this.getContextModel().body.applyTransform(matrices);
+            float wag = MathHelper.sin(state.age * 0.18f) * 14.0f;
+            if (cfg.waistStyle.contains("FOX") || cfg.waistStyle.contains("WOLF")) {
+                matrices.translate(0.0f, 0.65f, 0.14f); matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(32.0f));
+                float[] sizes = {0.08f, 0.11f, 0.12f, 0.09f};
+                for (int s = 0; s < 4; s++) {
+                    matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(wag * 0.45f));
+                    int r = s == 3 ? p[6] : (int)MathHelper.lerp(s/3f, p[0], p[3]);
+                    int g = s == 3 ? p[7] : (int)MathHelper.lerp(s/3f, p[1], p[4]);
+                    int b = s == 3 ? p[8] : (int)MathHelper.lerp(s/3f, p[2], p[5]);
+                    drawBox(matrices, immediate, light, -sizes[s], -sizes[s], 0.0f, sizes[s], sizes[s], 0.16f, r, g, b);
+                    matrices.translate(0.0f, -0.02f, 0.15f);
+                }
+            } else if (cfg.waistStyle.contains("TAIL")) {
+                matrices.translate(0.0f, 0.66f, 0.14f); matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(22.0f));
+                for (int s = 0; s < 4; s++) {
+                    matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(wag * 0.55f));
+                    drawBox(matrices, immediate, light, -0.025f, -0.025f, 0.0f, 0.025f, 0.025f, 0.14f, p[0], p[1], p[2]);
+                    matrices.translate(0.0f, -0.015f, 0.135f);
+                }
+                drawBox(matrices, immediate, 15728880, -0.07f, -0.035f, 0.0f, 0.07f, 0.035f, 0.10f, p[3], p[4], p[5]);
+                drawBox(matrices, immediate, 15728880, -0.04f, -0.025f, 0.10f, 0.04f, 0.025f, 0.16f, p[6], p[7], p[8]);
+            } else if (cfg.waistStyle.startsWith("AURA_")) {
+                matrices.translate(0.0f, 0.65f, 0.0f); matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(state.age * 4.0f));
+                drawBox(matrices, immediate, 15728880, -0.45f, -0.02
