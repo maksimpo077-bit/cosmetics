@@ -9,18 +9,17 @@ import net.minecraft.client.model.ModelTransform;
 import net.minecraft.client.model.TexturedModelData;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.feature.FeatureRenderer;
 import net.minecraft.client.render.entity.feature.FeatureRendererContext;
 import net.minecraft.client.render.entity.model.PlayerEntityModel;
+import net.minecraft.client.render.entity.state.PlayerEntityRenderState;
 import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.RotationAxis;
 
-public class CosmeticFeatureRenderer extends FeatureRenderer<PlayerEntity, PlayerEntityModel<PlayerEntity>> {
+public class CosmeticFeatureRenderer extends FeatureRenderer<PlayerEntityRenderState, PlayerEntityModel> {
     private static final ModelPart WINGS_ROOT = createWingsData().createModel();
     private static final ModelPart LEFT_INNER = WINGS_ROOT.getChild("left_wing").getChild("left_inner");
     private static final ModelPart LEFT_MID = LEFT_INNER.getChild("left_mid");
@@ -42,7 +41,7 @@ public class CosmeticFeatureRenderer extends FeatureRenderer<PlayerEntity, Playe
     private static final ModelPart PET_WING = box(5, 3, 1);
     private static final ModelPart EFFECT_SHARD = box(2, 2, 2);
 
-    public CosmeticFeatureRenderer(FeatureRendererContext<PlayerEntity, PlayerEntityModel<PlayerEntity>> ctx) {
+    public CosmeticFeatureRenderer(FeatureRendererContext<PlayerEntityRenderState, PlayerEntityModel> ctx) {
         super(ctx);
     }
 
@@ -59,7 +58,7 @@ public class CosmeticFeatureRenderer extends FeatureRenderer<PlayerEntity, Playe
         ModelPartData root = data.getRoot();
         Dilation dil = new Dilation(0.02f);
 
-        ModelPartData lw = root.addChild("left_wing", ModelPartBuilder.create(), ModelTransform.pivot(1.5f, 2.0f, 2.4f));
+        ModelPartData lw = root.addChild("left_wing", ModelPartBuilder.create(), ModelTransform.of(1.5f, 2.0f, 2.4f, 0f, 0f, 0f));
         ModelPartData li = lw.addChild("left_inner",
             ModelPartBuilder.create().uv(0, 0).cuboid(0.0f, -3.0f, -1.4f, 14.0f, 12.0f, 2.8f, dil),
             ModelTransform.NONE);
@@ -70,7 +69,7 @@ public class CosmeticFeatureRenderer extends FeatureRenderer<PlayerEntity, Playe
             ModelPartBuilder.create().uv(0, 512).cuboid(0.0f, -1.0f, -0.8f, 14.0f, 10.0f, 1.6f, dil),
             ModelTransform.of(15.0f, -1.0f, 0.0f, 0.0f, 0.0f, 0.0f));
 
-        ModelPartData rw = root.addChild("right_wing", ModelPartBuilder.create(), ModelTransform.pivot(-1.5f, 2.0f, 2.4f));
+        ModelPartData rw = root.addChild("right_wing", ModelPartBuilder.create(), ModelTransform.of(-1.5f, 2.0f, 2.4f, 0f, 0f, 0f));
         ModelPartData ri = rw.addChild("right_inner",
             ModelPartBuilder.create().uv(0, 0).mirrored().cuboid(-14.0f, -3.0f, -1.4f, 14.0f, 12.0f, 2.8f, dil),
             ModelTransform.NONE);
@@ -85,41 +84,40 @@ public class CosmeticFeatureRenderer extends FeatureRenderer<PlayerEntity, Playe
     }
 
     @Override
-    public void render(MatrixStack matrices, VertexConsumerProvider consumers, int light,
-                       PlayerEntity player, float limbAngle, float limbDistance, float tickDelta,
-                       float animationProgress, float headYaw, float headPitch) {
-        CosmeticConfig.State state = CosmeticConfig.get();
-        float time = state.animationsEnabled ? (player.age + tickDelta) : 0f;
+    public void render(MatrixStack matrices, OrderedRenderCommandQueue queue, int light,
+                       PlayerEntityRenderState state, float yaw, float pitch) {
+        CosmeticConfig.State cfg = CosmeticConfig.get();
+        float time = cfg.animationsEnabled ? state.age : 0f;
+        boolean gliding = state.glidingTicks > 0;
+        float moveSpeed = state.limbSwingAmplitude;
 
         for (CosmeticPalettes.Slot slot : CosmeticPalettes.Slot.values()) {
-            String id = state.equipped.get(slot);
+            String id = cfg.equipped.get(slot);
             CosmeticPalettes.ItemDef item = CosmeticPalettes.find(slot, id);
             if (item == null) continue;
 
             Identifier baseTex = TextureManager.getBaseTexture(item);
             if (baseTex == null) continue;
 
-            VertexConsumer baseVc = consumers.getBuffer(RenderLayer.getEntityTranslucent(baseTex));
+            RenderLayer baseLayer = RenderLayer.entityTranslucent(baseTex);
             Identifier glowTex = TextureManager.getGlowTexture(item);
-            VertexConsumer glowVc = glowTex != null
-                ? consumers.getBuffer(RenderLayer.getEntityTranslucentEmissive(glowTex))
-                : null;
+            RenderLayer glowLayer = glowTex != null ? RenderLayer.entityTranslucent(glowTex) : null;
 
             matrices.push();
             if (slot == CosmeticPalettes.Slot.HEAD) {
-                getContextModel().head.rotate(matrices);
+                getContextModel().head.applyTransform(matrices);
             } else if (slot != CosmeticPalettes.Slot.PETS && slot != CosmeticPalettes.Slot.EFFECTS) {
-                getContextModel().body.rotate(matrices);
+                getContextModel().body.applyTransform(matrices);
             }
 
-            renderItem3D(item, matrices, baseVc, glowVc, light, OverlayTexture.DEFAULT_UV, time, player.isFallFlying(), limbDistance);
+            enqueueItem3D(item, matrices, queue, baseLayer, glowLayer, light, OverlayTexture.DEFAULT_UV, time, gliding, moveSpeed);
             matrices.pop();
         }
     }
 
-    public static void renderItem3D(CosmeticPalettes.ItemDef item, MatrixStack m, VertexConsumer baseVc,
-                                    VertexConsumer glowVc, int light, int overlay,
-                                    float time, boolean gliding, float moveSpeed) {
+    public static void enqueueItem3D(CosmeticPalettes.ItemDef item, MatrixStack m, OrderedRenderCommandQueue queue,
+                                     RenderLayer baseLayer, RenderLayer glowLayer, int light, int overlay,
+                                     float time, boolean gliding, float moveSpeed) {
         if (item.slot() == CosmeticPalettes.Slot.WINGS) {
             float amp = gliding ? 0.72f : 0.34f + Math.min(0.25f, moveSpeed * 0.4f);
             float freq = gliding ? 0.32f : 0.14f;
@@ -142,7 +140,7 @@ public class CosmeticFeatureRenderer extends FeatureRenderer<PlayerEntity, Playe
             m.translate(0.0, -0.78, -0.16);
             float s = 0.0625f * (item.shapeVariant() == 2 ? 1.05f : 1.18f);
             m.scale(s, s, s);
-            drawBoth(WINGS_ROOT, m, baseVc, glowVc, light, overlay);
+            enqueuePart(WINGS_ROOT, m, queue, baseLayer, glowLayer, light, overlay);
             m.pop();
             return;
         }
@@ -156,65 +154,65 @@ public class CosmeticFeatureRenderer extends FeatureRenderer<PlayerEntity, Playe
                 m.translate(0.0, 5.5, 3.6);
                 if (item.shapeVariant() == 0) {
                     m.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(38f + MathHelper.sin(time * 0.08f) * 2f));
-                    drawBoth(BACK_BLADE, m, baseVc, glowVc, light, overlay);
+                    enqueuePart(BACK_BLADE, m, queue, baseLayer, glowLayer, light, overlay);
                 } else if (item.shapeVariant() == 2) {
                     m.multiply(RotationAxis.POSITIVE_Z.rotation(time * 0.04f));
-                    drawBoth(BACK_BLADE, m, baseVc, glowVc, light, overlay);
+                    enqueuePart(BACK_BLADE, m, queue, baseLayer, glowLayer, light, overlay);
                     m.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(90f));
-                    drawBoth(BACK_BLADE, m, baseVc, glowVc, light, overlay);
+                    enqueuePart(BACK_BLADE, m, queue, baseLayer, glowLayer, light, overlay);
                 } else {
                     m.translate(0.0, MathHelper.sin(time * 0.1f) * 0.25f, 0.0);
-                    drawBoth(BACK_PACK, m, baseVc, glowVc, light, overlay);
+                    enqueuePart(BACK_PACK, m, queue, baseLayer, glowLayer, light, overlay);
                 }
             }
             case CAPE -> {
                 m.translate(0.0, 8.0, 2.4);
                 float sway = 0.14f + Math.min(0.65f, moveSpeed * 0.55f) + MathHelper.sin(time * 0.1f) * 0.05f;
                 m.multiply(RotationAxis.POSITIVE_X.rotation(sway));
-                drawBoth(CAPE_MESH, m, baseVc, glowVc, light, overlay);
+                enqueuePart(CAPE_MESH, m, queue, baseLayer, glowLayer, light, overlay);
             }
             case HEAD -> {
                 if (item.shapeVariant() == 1) {
                     m.translate(0.0, -9.8 + MathHelper.sin(time * 0.1f) * 0.35f, 0.0);
                     m.multiply(RotationAxis.POSITIVE_Y.rotation(time * 0.05f));
-                    drawBoth(HEAD_CROWN, m, baseVc, glowVc, light, overlay);
+                    enqueuePart(HEAD_CROWN, m, queue, baseLayer, glowLayer, light, overlay);
                 } else if (item.shapeVariant() == 2) {
                     for (int side : new int[]{-1, 1}) {
                         m.push();
                         m.translate(side * 4.2, -9.2, -1.0);
                         m.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(side * 22f));
-                        drawBoth(HEAD_HORN, m, baseVc, glowVc, light, overlay);
+                        enqueuePart(HEAD_HORN, m, queue, baseLayer, glowLayer, light, overlay);
                         m.pop();
                     }
                 } else {
                     m.translate(0.0, -8.5, 0.0);
-                    drawBoth(HEAD_CROWN, m, baseVc, glowVc, light, overlay);
+                    enqueuePart(HEAD_CROWN, m, queue, baseLayer, glowLayer, light, overlay);
                 }
             }
             case NECK -> {
                 m.translate(0.0, 0.6, 0.0);
-                drawBoth(NECK_RING, m, baseVc, glowVc, light, overlay);
+                enqueuePart(NECK_RING, m, queue, baseLayer, glowLayer, light, overlay);
                 m.translate(0.0, 1.5, -4.6);
                 m.multiply(RotationAxis.POSITIVE_Y.rotation(MathHelper.sin(time * 0.08f) * 0.2f));
-                drawBoth(NECK_GEM, m, baseVc, glowVc, light, overlay);
+                enqueuePart(NECK_GEM, m, queue, baseLayer, glowLayer, light, overlay);
             }
             case BELT -> {
                 m.translate(0.0, 11.2, 0.0);
-                drawBoth(BELT_BAND, m, baseVc, glowVc, light, overlay);
+                enqueuePart(BELT_BAND, m, queue, baseLayer, glowLayer, light, overlay);
                 m.translate(5.2, 1.5, 0.0);
                 m.multiply(RotationAxis.POSITIVE_X.rotation(MathHelper.sin(time * 0.12f) * 0.12f));
-                drawBoth(BELT_SIDE, m, baseVc, glowVc, light, overlay);
+                enqueuePart(BELT_SIDE, m, queue, baseLayer, glowLayer, light, overlay);
             }
             case PETS -> {
                 double orbit = time * 0.06;
                 m.translate(Math.cos(orbit) * 14.0, -8.0 + MathHelper.sin(time * 0.14f) * 2.0, Math.sin(orbit) * 14.0);
                 m.multiply(RotationAxis.POSITIVE_Y.rotation((float) -orbit));
-                drawBoth(PET_BODY, m, baseVc, glowVc, light, overlay);
+                enqueuePart(PET_BODY, m, queue, baseLayer, glowLayer, light, overlay);
                 for (int side : new int[]{-1, 1}) {
                     m.push();
                     m.translate(side * 4.5, -1.0, 0.0);
                     m.multiply(RotationAxis.POSITIVE_Z.rotation(side * MathHelper.sin(time * 0.35f) * 0.6f));
-                    drawBoth(PET_WING, m, baseVc, glowVc, light, overlay);
+                    enqueuePart(PET_WING, m, queue, baseLayer, glowLayer, light, overlay);
                     m.pop();
                 }
             }
@@ -226,7 +224,7 @@ public class CosmeticFeatureRenderer extends FeatureRenderer<PlayerEntity, Playe
                     m.translate(Math.cos(a) * 11.5, yOff, Math.sin(a) * 11.5);
                     m.multiply(RotationAxis.POSITIVE_Y.rotation(time * 0.15f + i));
                     m.multiply(RotationAxis.POSITIVE_X.rotation(time * 0.12f));
-                    drawBoth(EFFECT_SHARD, m, baseVc, glowVc, light, overlay);
+                    enqueuePart(EFFECT_SHARD, m, queue, baseLayer, glowLayer, light, overlay);
                     m.pop();
                 }
             }
@@ -236,10 +234,11 @@ public class CosmeticFeatureRenderer extends FeatureRenderer<PlayerEntity, Playe
         m.pop();
     }
 
-    private static void drawBoth(ModelPart part, MatrixStack m, VertexConsumer baseVc, VertexConsumer glowVc, int light, int overlay) {
-        part.render(m, baseVc, light, overlay, 0xFFFFFFFF);
-        if (glowVc != null) {
-            part.render(m, glowVc, 0xF000F0, overlay, 0xFFFFFFFF);
+    private static void enqueuePart(ModelPart part, MatrixStack m, OrderedRenderCommandQueue queue,
+                                    RenderLayer baseLayer, RenderLayer glowLayer, int light, int overlay) {
+        queue.submitModelPart(part, m, baseLayer, light, overlay, null);
+        if (glowLayer != null) {
+            queue.submitModelPart(part, m, glowLayer, 0xF000F0, overlay, null);
         }
     }
 }
