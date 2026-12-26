@@ -453,4 +453,154 @@ public class CosmeticFeatureRenderer extends FeatureRenderer<PlayerEntityRenderS
                 drawBox(matrices, immediate, 15728880, -0.04f, -0.025f, 0.10f, 0.04f, 0.025f, 0.16f, p[6], p[7], p[8]);
             } else if (cfg.waistStyle.startsWith("AURA_")) {
                 matrices.translate(0.0f, 0.65f, 0.0f); matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(state.age * 4.0f));
-                drawBox(matrices, immediate, 15728880, -0.45
+                                drawBox(matrices, immediate, 15728880, -0.45f, -0.02f, -0.45f, 0.45f, 0.02f, -0.41f, p[0], p[1], p[2]);
+                drawBox(matrices, immediate, 15728880, -0.45f, -0.02f, 0.41f, 0.45f, 0.02f, 0.45f, p[0], p[1], p[2]);
+                drawBox(matrices, immediate, 15728880, -0.45f, -0.02f, -0.45f, -0.41f, 0.02f, 0.45f, p[3], p[4], p[5]);
+                drawBox(matrices, immediate, 15728880, 0.41f, -0.02f, -0.45f, 0.45f, 0.02f, 0.45f, p[3], p[4], p[5]);
+            } else {
+                matrices.translate(-0.28f, 0.68f, 0.0f); matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(18.0f));
+                drawBox(matrices, immediate, light, -0.03f, -0.03f, -0.45f, 0.03f, 0.03f, 0.55f, p[0], p[1], p[2]);
+                drawBox(matrices, immediate, light, -0.055f, -0.055f, -0.47f, 0.055f, 0.055f, -0.44f, p[3], p[4], p[5]);
+                drawBox(matrices, immediate, 15728880, -0.024f, -0.024f, -0.68f, 0.024f, 0.024f, -0.47f, p[6], p[7], p[8]);
+            }
+            matrices.pop();
+        }
+
+        if (cfg.petStyle != null && !"NONE".equals(cfg.petStyle)) renderDetailedPet(matrices, immediate, cfg.petStyle, light, state.age);
+        immediate.draw();
+    }
+
+    private void renderSculptedWing(MatrixStack matrices, VertexConsumerProvider provider, String style, int light, float age, float flap, boolean left) {
+        int[] p = getPalette(style);
+        int[] c0 = {p[0], p[1], p[2]}, c1 = {p[3], p[4], p[5]}, c2 = {p[6], p[7], p[8]};
+        boolean spikes = "THORN".equals(style) || "PREDATOR".equals(style) || "MECHA".equals(style) || "VOID".equals(style);
+        float dir = left ? -1.0f : 1.0f;
+        matrices.push(); matrices.translate(dir * 0.06f, 0.14f, 0.14f);
+        matrices.multiply(RotationAxis.POSITIVE_Y.rotation(left ? flap : -flap));
+        matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(left ? 10.0f : -10.0f));
+        for (int b = 0; b < 6; b++) {
+            float t = b / 5.0f;
+            int r = (int) MathHelper.lerp(t, c0[0], c1[0]), g = (int) MathHelper.lerp(t, c0[1], c1[1]), bl = (int) MathHelper.lerp(t, c0[2], c1[2]);
+            float xA = b * 0.075f, xB = xA + 0.085f, yOff = -b * 0.008f;
+            drawBox(matrices, provider, light, left ? -xB : xA, -0.065f + yOff, -0.028f, left ? -xA : xB, 0.025f + yOff, 0.028f, r, g, bl);
+        }
+        for (int i = 0; i < 9; i++) {
+            matrices.push(); matrices.translate(dir * (0.06f + i * 0.052f), -0.015f, 0.018f);
+            matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(left ? (-18.0f + i * 7.5f) : (18.0f - i * 7.5f)));
+            float sLen = 0.24f + i * 0.022f;
+            for (int s = 0; s < 4; s++) {
+                float st = s / 3.0f;
+                int r = (int) MathHelper.lerp(st, c0[0], c1[0]), g = (int) MathHelper.lerp(st, c0[1], c1[1]), bl = (int) MathHelper.lerp(st, c0[2], c1[2]);
+                float pA = sLen * (s / 4.0f), pB = sLen * ((s + 1) / 4.0f), h = 0.026f * (1.0f - st * 0.25f);
+                drawBox(matrices, provider, light, left ? -pB : pA, -h, -0.010f, left ? -pA : pB, h, 0.010f, r, g, bl);
+            }
+            matrices.pop();
+        }
+        float[] lens = {1.02f, 0.98f, 0.93f, 0.87f, 0.80f, 0.72f, 0.64f, 0.55f, 0.46f, 0.38f, 0.30f};
+        float[] angs = {-20.0f, -11.0f, -2.0f, 7.0f, 16.0f, 25.0f, 34.0f, 43.0f, 52.0f, 61.0f, 70.0f};
+        for (int i = 0; i < 11; i++) {
+            float anchX = 0.46f - i * 0.041f;
+            matrices.push(); matrices.translate(dir * anchX, -0.03f, (i % 2 == 0 ? 0.008f : -0.008f));
+            matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(left ? -angs[i] : angs[i]));
+            matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees((left ? 1 : -1) * MathHelper.sin(age * 0.20f - i * 0.28f) * 8.0f));
+            float len = lens[i]; int steps = 8;
+            for (int s = 0; s < steps; s++) {
+                float t = (s + 0.5f) / steps; int r, g, bl;
+                if (t < 0.55f) { float k = t / 0.55f; r = (int) MathHelper.lerp(k, c0[0], c1[0]); g = (int) MathHelper.lerp(k, c0[1], c1[1]); bl = (int) MathHelper.lerp(k, c0[2], c1[2]); }
+                else { float k = (t - 0.55f) / 0.45f; r = (int) MathHelper.lerp(k, c1[0], c2[0]); g = (int) MathHelper.lerp(k, c1[1], c2[1]); bl = (int) MathHelper.lerp(k, c1[2], c2[2]); }
+                float pA = len * (s / (float) steps), pB = len * ((s + 1) / (float) steps), halfH = 0.036f * (1.0f - (s / (float) steps) * 0.48f), halfZ = 0.013f * (1.0f - (s / (float) steps) * 0.40f);
+                drawBox(matrices, provider, s >= 6 ? 15728880 : light, left ? -pB : pA, -halfH, -halfZ, left ? -pA : pB, halfH, halfZ, r, g, bl);
+            }
+            if (spikes && i % 2 == 0) { float sp = len * 0.48f; drawBox(matrices, provider, 15728880, left ? -sp - 0.025f : sp, 0.032f, -0.006f, left ? -sp : sp + 0.025f, 0.075f, 0.006f, c2[0], c2[1], c2[2]); }
+            matrices.pop();
+        }
+        matrices.pop();
+    }
+
+    private void renderDetailedKatana(MatrixStack matrices, VertexConsumerProvider provider, int light, float angleZ, int[] p) {
+        matrices.push(); matrices.translate(0.0f, 0.32f, 0.15f); matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(angleZ));
+        drawBox(matrices, provider, light, -0.024f, -0.45f, -0.012f, 0.012f, 0.36f, 0.012f, p[0], p[1], p[2]);
+        drawBox(matrices, provider, 15728880, 0.012f, -0.45f, -0.010f, 0.025f, 0.38f, 0.010f, p[3], p[4], p[5]);
+        drawBox(matrices, provider, light, -0.065f, -0.48f, -0.045f, 0.065f, -0.445f, 0.045f, p[6], p[7], p[8]);
+        drawBox(matrices, provider, light, -0.022f, -0.68f, -0.018f, 0.022f, -0.48f, 0.018f, 28, 28, 36);
+        drawBox(matrices, provider, light, -0.026f, -0.71f, -0.022f, 0.026f, -0.68f, 0.022f, p[6], p[7], p[8]);
+        matrices.pop();
+    }
+
+    private void renderDetailedPet(MatrixStack matrices, VertexConsumerProvider provider, String style, int light, float age) {
+        int[] p = getPalette(style);
+        matrices.push(); matrices.translate(0.55f, -0.15f + MathHelper.sin(age * 0.15f) * 0.07f, -0.08f);
+        matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(MathHelper.sin(age * 0.06f) * 25.0f));
+        if (style.startsWith("DRAGON")) {
+            drawBox(matrices, provider, light, -0.09f, -0.08f, -0.10f, 0.09f, 0.08f, 0.10f, p[0], p[1], p[2]);
+            drawBox(matrices, provider, light, -0.06f, -0.02f, -0.17f, 0.06f, 0.06f, -0.10f, p[0], p[1], p[2]);
+            drawBox(matrices, provider, 15728880, -0.07f, -0.05f, -0.11f, -0.03f, -0.01f, -0.10f, p[6], p[7], p[8]);
+            drawBox(matrices, provider, 15728880, 0.03f, -0.05f, -0.11f, 0.07f, -0.01f, -0.10f, p[6], p[7], p[8]);
+            float wf = MathHelper.sin(age * 0.55f) * 28.0f;
+            matrices.push(); matrices.translate(-0.09f, -0.02f, 0.0f); matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(wf));
+            drawBox(matrices, provider, 15728880, -0.16f, -0.02f, -0.04f, 0.0f, 0.01f, 0.05f, p[3], p[4], p[5]); matrices.pop();
+            matrices.push(); matrices.translate(0.09f, -0.02f, 0.0f); matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(-wf));
+            drawBox(matrices, provider, 15728880, 0.0f, -0.02f, -0.04f, 0.16f, 0.01f, 0.05f, p[3], p[4], p[5]); matrices.pop();
+        } else if (style.startsWith("WISP")) {
+            drawBox(matrices, provider, 15728880, -0.07f, -0.07f, -0.07f, 0.07f, 0.07f, 0.07f, p[0], p[1], p[2]);
+            for (int k = 0; k < 3; k++) { matrices.push(); matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(age * 5.0f + k * 120.0f)); drawBox(matrices, provider, 15728880, 0.13f, -0.04f, -0.02f, 0.17f, 0.04f, 0.02f, p[3], p[4], p[5]); matrices.pop(); }
+        } else if (style.startsWith("SLIME")) {
+            drawBox(matrices, provider, light, -0.11f, -0.11f, -0.11f, 0.11f, 0.11f, 0.11f, p[0], p[1], p[2]);
+            drawBox(matrices, provider, light, -0.06f, -0.05f, -0.06f, 0.06f, 0.06f, 0.06f, p[3], p[4], p[5]);
+            drawBox(matrices, provider, light, -0.07f, -0.04f, -0.115f, -0.03f, 0.00f, -0.105f, p[6], p[7], p[8]);
+            drawBox(matrices, provider, light, 0.03f, -0.04f, -0.115f, 0.07f, 0.00f, -0.105f, p[6], p[7], p[8]);
+        } else if (style.startsWith("GHOST")) {
+            drawBox(matrices, provider, 15728880, -0.09f, -0.11f, -0.09f, 0.09f, 0.09f, 0.09f, p[0], p[1], p[2]);
+            drawBox(matrices, provider, 15728880, -0.14f, -0.02f, -0.03f, -0.09f, 0.03f, 0.03f, p[3], p[4], p[5]);
+            drawBox(matrices, provider, 15728880, 0.09f, -0.02f, -0.03f, 0.14f, 0.03f, 0.03f, p[3], p[4], p[5]);
+            drawBox(matrices, provider, light, -0.06f, -0.04f, -0.095f, -0.025f, 0.01f, -0.085f, 25, 25, 35);
+            drawBox(matrices, provider, light, 0.025f, -0.04f, -0.095f, 0.06f, 0.01f, -0.085f, 25, 25, 35);
+        } else {
+            matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(age * 3.0f));
+            drawBox(matrices, provider, light, -0.10f, -0.10f, -0.10f, 0.10f, 0.10f, 0.10f, p[0], p[1], p[2]);
+            drawBox(matrices, provider, 15728880, -0.06f, -0.06f, -0.105f, 0.06f, 0.06f, 0.105f, p[3], p[4], p[5]);
+        }
+        matrices.pop();
+    }
+
+    private void renderCustomWing(MatrixStack matrices, VertexConsumerProvider provider, Identifier tex, int light, float angle, boolean left) {
+        matrices.push(); matrices.translate(left ? -0.07f : 0.07f, 0.16f, 0.14f);
+        matrices.multiply(RotationAxis.POSITIVE_Y.rotation(left ? angle : -angle));
+        matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(left ? 10.0f : -10.0f));
+        if (left) drawQuad(matrices, provider, tex, light, -0.95f, -0.28f, 0.0f, 0.62f, 255, 255, 255, 245);
+        else drawQuad(matrices, provider, tex, light, 0.0f, -0.28f, 0.95f, 0.62f, 255, 255, 255, 245);
+        matrices.pop();
+    }
+
+    private void drawQuad(MatrixStack matrices, VertexConsumerProvider provider, Identifier tex, int light, float x1, float y1, float x2, float y2, int r, int g, int b, int a) {
+        VertexConsumer vc = provider.getBuffer(RenderLayers.entityTranslucent(tex));
+        Matrix4f mat = matrices.peek().getPositionMatrix();
+        vc.vertex(mat, x1, y1, 0).color(r, g, b, a).texture(0, 0).overlay(OverlayTexture.DEFAULT_UV).light(light).normal(0, 0, 1);
+        vc.vertex(mat, x1, y2, 0).color(r, g, b, a).texture(0, 1).overlay(OverlayTexture.DEFAULT_UV).light(light).normal(0, 0, 1);
+        vc.vertex(mat, x2, y2, 0).color(r, g, b, a).texture(1, 1).overlay(OverlayTexture.DEFAULT_UV).light(light).normal(0, 0, 1);
+        vc.vertex(mat, x2, y1, 0).color(r, g, b, a).texture(1, 0).overlay(OverlayTexture.DEFAULT_UV).light(light).normal(0, 0, 1);
+        vc.vertex(mat, x2, y1, 0).color(r, g, b, a).texture(1, 0).overlay(OverlayTexture.DEFAULT_UV).light(light).normal(0, 0, -1);
+        vc.vertex(mat, x2, y2, 0).color(r, g, b, a).texture(1, 1).overlay(OverlayTexture.DEFAULT_UV).light(light).normal(0, 0, -1);
+        vc.vertex(mat, x1, y2, 0).color(r, g, b, a).texture(0, 1).overlay(OverlayTexture.DEFAULT_UV).light(light).normal(0, 0, -1);
+        vc.vertex(mat, x1, y1, 0).color(r, g, b, a).texture(0, 0).overlay(OverlayTexture.DEFAULT_UV).light(light).normal(0, 0, -1);
+    }
+
+    private void drawBox(MatrixStack matrices, VertexConsumerProvider provider, int light, float x1, float y1, float z1, float x2, float y2, float z2, int r, int g, int b) {
+        VertexConsumer vc = provider.getBuffer(RenderLayers.entityTranslucent(WHITE));
+        Matrix4f m = matrices.peek().getPositionMatrix();
+        quad(vc, m, x1, y1, z2, x2, y1, z2, x2, y2, z2, x1, y2, z2, (int)(r*0.92f), (int)(g*0.92f), (int)(b*0.92f), 255, light);
+        quad(vc, m, x2, y1, z1, x1, y1, z1, x1, y2, z1, x2, y2, z1, (int)(r*0.92f), (int)(g*0.92f), (int)(b*0.92f), 255, light);
+        quad(vc, m, x1, y1, z1, x1, y1, z2, x1, y2, z2, x1, y2, z1, (int)(r*0.78f), (int)(g*0.78f), (int)(b*0.78f), 255, light);
+        quad(vc, m, x2, y1, z2, x2, y1, z1, x2, y2, z1, x2, y2, z2, (int)(r*0.78f), (int)(g*0.78f), (int)(b*0.78f), 255, light);
+        quad(vc, m, x1, y1, z1, x2, y1, z1, x2, y1, z2, x1, y1, z2, r, g, b, 255, light);
+        quad(vc, m, x1, y2, z2, x2, y2, z2, x2, y2, z1, x1, y2, z1, (int)(r*0.62f), (int)(g*0.62f), (int)(b*0.62f), 255, light);
+    }
+
+    private void quad(VertexConsumer vc, Matrix4f m, float x1, float y1, float z1, float x2, float y2, float z2, float x3, float y3, float z3, float x4, float y4, float z4, int r, int g, int b, int a, int light) {
+        vc.vertex(m, x1, y1, z1).color(r, g, b, a).texture(0, 0).overlay(OverlayTexture.DEFAULT_UV).light(light).normal(0, 1, 0);
+        vc.vertex(m, x2, y2, z2).color(r, g, b, a).texture(1, 0).overlay(OverlayTexture.DEFAULT_UV).light(light).normal(0, 1, 0);
+        vc.vertex(m, x3, y3, z3).color(r, g, b, a).texture(1, 1).overlay(OverlayTexture.DEFAULT_UV).light(light).normal(0, 1, 0);
+        vc.vertex(m, x4, y4, z4).color(r, g, b, a).texture(0, 1).overlay(OverlayTexture.DEFAULT_UV).light(light).normal(0, 1, 0);
+    }
+}
+
