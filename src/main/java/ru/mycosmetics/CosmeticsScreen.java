@@ -10,9 +10,7 @@ import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Locale;
+import java.util.*;
 
 public class CosmeticsScreen extends Screen {
     private final Screen parent;
@@ -35,7 +33,7 @@ public class CosmeticsScreen extends Screen {
             }).dimensions(winX + i * 55, 5, tabW, 18).build());
         }
         this.searchBox = new TextFieldWidget(this.textRenderer, winX + 36, winY + 6, 195, 16, Text.literal("Поиск..."));
-        this.searchBox.setPlaceholder(Text.literal("§7Поиск среди 160 предметов..."));
+        this.searchBox.setPlaceholder(Text.literal("§7Поиск..."));
         this.addDrawableChild(this.searchBox);
         this.addDrawableChild(ButtonWidget.builder(Text.literal("§cСнять"), b -> { clearCurrentSlot(); CosmeticConfig.save(); }).dimensions(winX + 235, winY + 6, 44, 16).build());
         this.addDrawableChild(ButtonWidget.builder(Text.literal("§a↻"), b -> TextureManager.reloadAll()).dimensions(winX + 282, winY + 6, 18, 16).build());
@@ -64,7 +62,7 @@ public class CosmeticsScreen extends Screen {
                     {"SOLAR","Солнечный свет"},{"VOID","Пустота"},{"EMERALD","Изумруд"},{"RUBY","Рубин"},{"SAPPHIRE","Сапфир"},
                     {"AMETHYST","Аметист"},{"CYBER_PINK","Неон-роза"},{"TOXIC","Токсик"},{"ANGEL_DARK","Падший ангел"},{"ASTRAL","Астрал"}
                 });
-                for (String file : TextureManager.getFiles("wings")) list.add(new CardItem(file, file.replace(".png", ""), "Свой PNG", TextureManager.getTexture("wings", file), true));
+                for (String f : TextureManager.getFiles("wings")) list.add(new CardItem(f, f.replace(".png", ""), "Свой PNG", TextureManager.getTexture("wings", f), true));
             }
             case 1 -> {
                 addAll(list, "Спина", new String[][]{
@@ -75,7 +73,7 @@ public class CosmeticsScreen extends Screen {
                     {"AXE_WAR","Боевой топор"},{"AXE_FROST","Ледяной топор"},{"TRIDENT_BACK","Трезубец"},{"JETPACK","Джетпак"},
                     {"GUITAR","Электрогитара"},{"QUIVER","Колчан стрел"}
                 });
-                for (String file : TextureManager.getFiles("shields")) list.add(new CardItem(file, file.replace(".png", ""), "Щит PNG", TextureManager.getTexture("shields", file), true));
+                for (String f : TextureManager.getFiles("shields")) list.add(new CardItem(f, f.replace(".png", ""), "Щит PNG", TextureManager.getTexture("shields", f), true));
             }
             case 2 -> {
                 addAll(list, "Плащи", new String[][]{
@@ -84,7 +82,7 @@ public class CosmeticsScreen extends Screen {
                     {"CAPE_VOID","Пустота"},{"CAPE_OCEAN","Океан"},{"CAPE_TOXIC","Токсик"},{"CAPE_WHITE","Белый шёлк"},{"CAPE_LAVA","Лавовый"},
                     {"CAPE_MINT","Мятный"},{"CAPE_ROSE","Розовый"},{"CAPE_STORM","Шторм"},{"CAPE_AMBER","Янтарь"},{"CAPE_NEON","Ультрафиолет"}
                 });
-                for (String file : TextureManager.getFiles("capes")) list.add(new CardItem(file, file.replace(".png", ""), "Плащ PNG", TextureManager.getTexture("capes", file), true));
+                for (String f : TextureManager.getFiles("capes")) list.add(new CardItem(f, f.replace(".png", ""), "Плащ PNG", TextureManager.getTexture("capes", f), true));
             }
             case 3 -> addAll(list, "Голова", new String[][]{
                 {"CAT_EARS_BLACK","Чёрные ушки"},{"CAT_EARS_WHITE","Белые ушки"},{"CAT_EARS_FOX","Лисьи ушки"},{"CAT_EARS_PURPLE","Неон-ушки"},
@@ -107,14 +105,14 @@ public class CosmeticsScreen extends Screen {
                 {"AURA_FIRE","Огненная аура"},{"AURA_FROST","Ледяная аура"},{"AURA_TOXIC","Токсик-аура"},{"AURA_GOLD","Золотая аура"},
                 {"BELT_POUCHES","Сумки на пояс"},{"BELT_CHAMPION","Пояс чемпиона"},{"WOLF_TAIL","Волчий хвост"},{"CAT_TAIL","Кошачий хвост"}
             });
-            case 6 -> addAll(list, "Питомцы", new String[][]{
-                {"DRAGON","Мини-Дракон"},{"DRAGON_FIRE","Огненный дракон"},{"DRAGON_ICE","Ледяной дракон"},{"DRAGON_GOLD","Золотой дракон"},
-                {"WISP","Дух-огонёк"},{"WISP_SOUL","Дух душ"},{"WISP_FIRE","Огненный дух"},{"WISP_VOID","Дух Бездны"},
-                {"SLIME","Мини-Слайм"},{"SLIME_MAGMA","Лава-слайм"},{"SLIME_BLUE","Синий слайм"},{"SLIME_PINK","Розовый слайм"},
-                {"GHOST","Призрак"},{"GHOST_VOID","Тёмный призрак"},{"GHOST_MINT","Мятный призрак"},{"CUBE","Золотой куб"},
+            case 6 -> addAll(list, "Питомец", new String[][]{
+                {"MINION","Миньон"},{"MINION_EVIL","Злой Миньон"},{"AMONGUS_RED","Амонгас Красный"},{"AMONGUS_CYAN","Амонгас Бирюза"},
+                {"AMONGUS_PURPLE","Амонгас Фиол."},{"AMONGUS_GOLD","Амонгас Золотой"},{"DRAGON","Мини-Дракон"},{"DRAGON_FIRE","Огненный дракон"},
+                {"DRAGON_ICE","Ледяной дракон"},{"WISP","Дух-огонёк"},{"WISP_SOUL","Дух душ"},{"SLIME","Мини-Слайм"},
+                {"SLIME_MAGMA","Лава-слайм"},{"GHOST","Призрак"},{"GHOST_VOID","Тёмный призрак"},{"CUBE","Золотой куб"},
                 {"CUBE_RUBY","Рубин-куб"},{"CUBE_EMERALD","Изумруд-куб"},{"MINI_BEE","Мини-Пчёлка"},{"MINI_ROBOT","Мини-Робот"}
             });
-            case 7 -> addAll(list, "Эффекты", new String[][]{
+            case 7 -> addAll(list, "Эффект", new String[][]{
                 {"HEART","Сердечки"},{"FLAME","Огонь"},{"SNOWFLAKE","Снежинки"},{"PORTAL","Портал"},{"SPARKLE","Искры"},
                 {"SMOKE","Дым"},{"NOTES","Ноты"},{"TOTEM","Тотем"},{"SOUL","Души"},{"WATER","Капли воды"},
                 {"LAVA","Капли лавы"},{"SLIME_PART","Слизь"},{"CHERRY","Лепестки"},{"END_ROD","Свет Края"},{"DRAGON_BREATH","Дыхание"},
@@ -193,7 +191,7 @@ public class CosmeticsScreen extends Screen {
             context.fill(cx, cy, cx + cardW, cy + cardH, hovered ? 0xFF242731 : 0xFF1A1C23);
             if (selected) drawRectBorder(context, cx, cy, cardW, cardH, 0xFF8B5CF6);
             else if (hovered) drawRectBorder(context, cx, cy, cardW, cardH, 0xFF5B21B6);
-            if (item.previewTex != null) context.drawTexture(RenderPipelines.GUI_TEXTURED, item.previewTex, cx + 26, cy + 3, 0, 0, 32, 26, 32, 26);
+            if (item.previewTex != null) context.drawTexture(RenderPipelines.GUI_TEXTURED, item.previewTex, cx + 27, cy + 3, 0, 0, 30, 26, 30, 26);
             String shortTitle = item.title.length() > 13 ? item.title.substring(0, 12) + ".." : item.title;
             context.drawCenteredTextWithShadow(this.textRenderer, Text.literal(shortTitle), cx + cardW / 2, cy + 31, selected ? 0xC4B5FD : 0xFFFFFF);
             context.drawCenteredTextWithShadow(this.textRenderer, Text.literal("§7" + item.categoryLabel), cx + cardW / 2, cy + 41, 0x888899);
