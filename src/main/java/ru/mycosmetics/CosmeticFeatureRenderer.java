@@ -460,4 +460,4 @@ public class CosmeticFeatureRenderer extends FeatureRenderer<PlayerEntityRenderS
                 drawBox(matrices, provider, 15728880, 0.13f, -0.04f, -0.02f, 0.17f, 0.04f, 0.02f, 0, 210, 255); matrices.pop();
             }
         } else if ("SLIME".equals(style)) {
-            drawBox(matrices, provider, light, -0.11f, -0.11f, -0.11f, 0.1
+            drawBox(matrices, provider, light, -0.11f, -0.11f, -0.11f, 0.11
