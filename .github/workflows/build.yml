@@ -39,6 +39,7 @@ jobs:
 
           repositories {
               maven { url = "https://terraformersmc.com" }
+              maven { url = "https://modrinth.com" }
           }
 
           dependencies {
@@ -46,7 +47,7 @@ jobs:
               mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
               modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
               modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
-              modCompileOnly "com.terraformersmc:modmenu:17.1.0-beta.1"
+              modCompileOnly "maven.modrinth:modmenu:17.1.0-beta.1"
           }
 
           processResources {
