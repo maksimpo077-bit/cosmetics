@@ -8,14 +8,11 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.ingame.InventoryScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
-import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.texture.NativeImage;
 import net.minecraft.client.texture.NativeImageBackedTexture;
-import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
-import net.minecraft.util.math.RotationAxis;
 import java.util.*;
 
 public class CosmeticsScreen extends Screen {
@@ -25,7 +22,6 @@ public class CosmeticsScreen extends Screen {
     private static final Map<String, Identifier> MENU_ICONS = new HashMap<>();
     private TextFieldWidget searchBox;
     private int scrollRow = 0;
-    private float userYawOffset = 0.0f;
 
     private record CardItem(String id, String title, String categoryLabel, Identifier previewTex, boolean isCustomFile) {}
 
@@ -83,37 +79,146 @@ public class CosmeticsScreen extends Screen {
         return ((int) (Math.max(0.0, Math.min(1.0, a)) * 255.0) << 24) | (rgb & 0xFFFFFF);
     }
 
+    private static boolean inRect(double u, double v, double x1, double y1, double x2, double y2) {
+        return u >= x1 && u <= x2 && v >= y1 && v <= y2;
+    }
+
+    private static boolean inCircle(double u, double v, double cx, double cy, double r) {
+        double dx = u - cx, dy = v - cy;
+        return dx * dx + dy * dy <= r * r;
+    }
+
     public static Identifier getMenuIcon(String id, int tabIdx) {
-        if (MENU_ICONS.containsKey(id)) return MENU_ICONS.get(id);
-        int S = 1024;
+        String key = tabIdx + "_" + id;
+        if (MENU_ICONS.containsKey(key)) return MENU_ICONS.get(key);
+        int S = 128;
         NativeImage img = new NativeImage(S, S, true);
         int[] p = CosmeticFeatureRenderer.getPalette(id);
         int c0 = (p[0] << 16) | (p[1] << 8) | p[2];
         int c1 = (p[3] << 16) | (p[4] << 8) | p[5];
         int c2 = (p[6] << 16) | (p[7] << 8) | p[8];
+
         for (int x = 0; x < S; x++) {
+            double u = (x + 0.5) / S;
             for (int y = 0; y < S; y++) {
-                double u = (x + 0.5) / S, v = (y + 0.5) / S;
-                int col = argb(blend(c0, c1, v), 1.0);
-                if (u < 0.04 || u > 0.96 || v < 0.03 || v > 0.97) col = argb(c2, 1.0);
+                double v = (y + 0.5) / S;
+                int col = 0;
+
+                if (tabIdx == 0) { // Крылья
+                    double su = Math.abs(u - 0.5) * 2.0;
+                    if (su > 0.08) {
+                        double top = 0.16 + 0.14 * Math.pow(su - 0.35, 2) * 3.0;
+                        double bot = 0.86 - 0.32 * su + 0.06 * Math.sin(su * 28.0);
+                        if (v >= top && v <= bot) {
+                            double t = (v - top) / Math.max(0.01, bot - top);
+                            double feather = 0.88 + 0.12 * Math.sin(su * 36.0);
+                            int base = t < 0.6 ? blend(c0, c1, t / 0.6) : blend(c1, c2, (t - 0.6) / 0.4);
+                            col = argb(blend(0x000000, base, feather), 1.0);
+                        }
+                    }
+                } else if (tabIdx == 1) { // Спина (катаны, косы, рюкзаки)
+                    if (id.startsWith("BACKPACK") || id.startsWith("JETPACK") || id.startsWith("QUIVER")) {
+                        if (inRect(u, v, 0.26, 0.18, 0.74, 0.84)) col = argb(blend(c0, c1, v), 1.0);
+                        if (inRect(u, v, 0.24, 0.18, 0.76, 0.38)) col = argb(c1, 1.0);
+                        if (inRect(u, v, 0.34, 0.48, 0.66, 0.76)) col = argb(c2, 1.0);
+                    } else if (id.startsWith("SCYTHE")) {
+                        double d1 = Math.abs((u - 0.32) - (v - 0.25) * 0.45);
+                        if (d1 < 0.032 && v > 0.16 && v < 0.88) col = argb(c0, 1.0);
+                        if (v >= 0.14 && v <= 0.30 && u >= 0.28 && u <= 0.82 - (v - 0.14) * 1.4) col = argb(blend(c1, c2, u), 1.0);
+                    } else {
+                        double d1 = Math.abs((u - 0.5) - (v - 0.5));
+                        double d2 = Math.abs((u - 0.5) + (v - 0.5));
+                        if ((d1 < 0.036 || d2 < 0.036) && v > 0.14 && v < 0.86 && u > 0.14 && u < 0.86) {
+                            col = argb(v > 0.68 ? c2 : blend(c0, c1, v), 1.0);
+                        }
+                        if ((Math.abs(d1 - 0.18) < 0.025 && Math.abs((u - 0.5) + (v - 0.5)) < 0.12)
+                         || (Math.abs(d2 - 0.18) < 0.025 && Math.abs((u - 0.5) - (v - 0.5)) < 0.12)) {
+                            if (v > 0.55) col = argb(c2, 1.0);
+                        }
+                    }
+                } else if (tabIdx == 2) { // Плащи
+                    if (inRect(u, v, 0.24, 0.10, 0.76, 0.90)) {
+                        int base = blend(c0, c1, v);
+                        if (u < 0.29 || u > 0.71 || v < 0.14 || v > 0.86) base = c2;
+                        else if (Math.abs(u - 0.5) < 0.05 && v > 0.25 && v < 0.75) base = c2;
+                        col = argb(base, 1.0);
+                    }
+                } else if (tabIdx == 3) { // Голова
+                    if (id.startsWith("HALO")) {
+                        double d = Math.hypot((u - 0.5) * 1.0, (v - 0.5) * 1.8);
+                        if (d > 0.24 && d < 0.36) col = argb(blend(c0, c2, u), 1.0);
+                    } else if (id.startsWith("CROWN")) {
+                        if (inRect(u, v, 0.20, 0.55, 0.80, 0.78)) col = argb(c0, 1.0);
+                        if (v >= 0.28 && v <= 0.55) {
+                            if (inRect(u, v, 0.20, 0.34, 0.34, 0.55) || inRect(u, v, 0.43, 0.28, 0.57, 0.55) || inRect(u, v, 0.66, 0.34, 0.80, 0.55)) {
+                                col = argb(c1, 1.0);
+                            }
+                        }
+                        if (inCircle(u, v, 0.50, 0.66, 0.05)) col = argb(c2, 1.0);
+                    } else if (id.startsWith("CAT_EARS") || id.startsWith("HORNS")) {
+                        if (inRect(u, v, 0.22, 0.62, 0.78, 0.72)) col = argb(c0, 1.0);
+                        if ((u >= 0.22 && u <= 0.42 && v >= 0.24 && v <= 0.62 && Math.abs(u - 0.32) <= (v - 0.22) * 0.28)
+                         || (u >= 0.58 && u <= 0.78 && v >= 0.24 && v <= 0.62 && Math.abs(u - 0.68) <= (v - 0.22) * 0.28)) {
+                            col = argb(blend(c1, c2, 1.0 - v), 1.0);
+                        }
+                    } else if (id.startsWith("VISOR") || id.equals("AVIATORS") || id.equals("HEADPHONES")) {
+                        if (inRect(u, v, 0.16, 0.36, 0.84, 0.62)) col = argb(c0, 1.0);
+                        if (inRect(u, v, 0.20, 0.40, 0.46, 0.58) || inRect(u, v, 0.54, 0.40, 0.80, 0.58)) col = argb(blend(c1, c2, u), 1.0);
+                    } else {
+                        if (inRect(u, v, 0.26, 0.24, 0.74, 0.64)) col = argb(blend(c0, c1, v), 1.0);
+                        if (inRect(u, v, 0.14, 0.60, 0.86, 0.72)) col = argb(c2, 1.0);
+                    }
+                } else if (tabIdx == 4) { // Шея
+                    double d = Math.hypot(u - 0.5, v - 0.42);
+                    if (d > 0.22 && d < 0.31) col = argb(blend(c0, c1, v), 1.0);
+                    if (inRect(u, v, 0.41, 0.66, 0.59, 0.86)) col = argb(c1, 1.0);
+                    if (inRect(u, v, 0.44, 0.70, 0.56, 0.82)) col = argb(c2, 1.0);
+                } else if (tabIdx == 5) { // Пояс (хвосты, катаны, ауры)
+                    if (id.startsWith("AURA")) {
+                        double d = Math.hypot((u - 0.5) * 1.0, (v - 0.5) * 1.5);
+                        if (d > 0.26 && d < 0.38) col = argb(blend(c0, c2, u), 1.0);
+                    } else if (id.startsWith("BELT_KATANA")) {
+                        if (Math.abs((u - 0.5) * 0.45 + (v - 0.5)) < 0.04 && u > 0.14 && u < 0.86) {
+                            col = argb(u < 0.35 ? c2 : blend(c0, c1, u), 1.0);
+                        }
+                    } else {
+                        double curve = 0.50 + 0.16 * Math.sin((u - 0.2) * 5.0);
+                        double thick = 0.14 * Math.sin(Math.max(0, Math.min(1, (u - 0.15) / 0.7)) * Math.PI);
+                        if (u > 0.15 && u < 0.85 && Math.abs(v - curve) < thick) {
+                            col = argb(u > 0.68 ? c2 : blend(c0, c1, u), 1.0);
+                        }
+                    }
+                } else if (tabIdx == 6) { // Питомцы
+                    if (inCircle(u, v, 0.50, 0.56, 0.27)) col = argb(blend(c0, c1, v), 1.0);
+                    if (inCircle(u, v, 0.33, 0.33, 0.09) || inCircle(u, v, 0.67, 0.33, 0.09)) col = argb(c1, 1.0);
+                    if (inCircle(u, v, 0.41, 0.52, 0.045) || inCircle(u, v, 0.59, 0.52, 0.045)) col = argb(0x14141E, 1.0);
+                    if (inCircle(u, v, 0.40, 0.51, 0.018) || inCircle(u, v, 0.58, 0.51, 0.018)) col = argb(0xFFFFFF, 1.0);
+                    if (inCircle(u, v, 0.50, 0.62, 0.035)) col = argb(c2, 1.0);
+                } else { // Эффекты
+                    if (inCircle(u, v, 0.50, 0.50, 0.22)) col = argb(blend(c0, c2, v), 1.0);
+                    if (inCircle(u, v, 0.26, 0.30, 0.08) || inCircle(u, v, 0.74, 0.34, 0.07)
+                     || inCircle(u, v, 0.30, 0.72, 0.07) || inCircle(u, v, 0.72, 0.70, 0.08)) {
+                        col = argb(c1, 1.0);
+                    }
+                }
                 img.setColorArgb(x, y, col);
             }
         }
-        Identifier texId = Identifier.of("mycosmetics", "cape_hd1024_" + id.toLowerCase());
+        Identifier texId = Identifier.of("mycosmetics", "icon_hd_" + key.toLowerCase(Locale.ROOT));
         MinecraftClient.getInstance().getTextureManager().registerTexture(texId, new NativeImageBackedTexture(texId::toString, img));
-        MENU_ICONS.put(id, texId);
+        MENU_ICONS.put(key, texId);
         return texId;
     }
 
-    private void addAll(List<CardItem> list, String cat, String[][] items) {
-        for (String[] it : items) list.add(new CardItem(it[0], it[1], cat, null, false));
+    private void addAll(List<CardItem> list, int tabIdx, String cat, String[][] items) {
+        for (String[] it : items) list.add(new CardItem(it[0], it[1], cat, getMenuIcon(it[0], tabIdx), false));
     }
 
     private List<CardItem> buildCardsForTab() {
         List<CardItem> list = new ArrayList<>();
         switch (tab) {
             case 0 -> {
-                addAll(list, "Крылья", new String[][]{
+                addAll(list, 0, "Крылья", new String[][]{
                     {"VALKYRIE", "Валькирия"}, {"ABYSS", "Крылья Бездны"}, {"ROSE", "Кровавая роза"}, {"PREDATOR", "Хищник"}, {"MECHA", "Меха-кибер"},
                     {"THORN", "Изумрудный шип"}, {"PHOENIX", "Феникс"}, {"FROST", "Ледяной шторм"}, {"SHADOW", "Тень ночи"}, {"SAKURA", "Сакура"},
                     {"SOLAR", "Солнечный свет"}, {"VOID", "Пустота"}, {"EMERALD", "Изумруд"}, {"RUBY", "Рубин"}, {"SAPPHIRE", "Сапфир"},
@@ -124,7 +229,7 @@ public class CosmeticsScreen extends Screen {
                 }
             }
             case 1 -> {
-                addAll(list, "Спина", new String[][]{
+                addAll(list, 1, "Спина", new String[][]{
                     {"KATANAS", "Алые катаны"}, {"KATANAS_ICE", "Ледяные катаны"}, {"KATANAS_GOLD", "Золотые катаны"}, {"KATANAS_VOID", "Катаны Бездны"},
                     {"SCYTHE", "Коса смерти"}, {"SCYTHE_SOUL", "Коса душ"}, {"SCYTHE_GOLD", "Золотая коса"}, {"BACKPACK", "Рюкзак лесника"},
                     {"BACKPACK_DESERT", "Рюкзак пустыни"}, {"BACKPACK_SNOW", "Зимний рюкзак"}, {"BACKPACK_BLACK", "Чёрный рюкзак"},
@@ -137,7 +242,7 @@ public class CosmeticsScreen extends Screen {
                 }
             }
             case 2 -> {
-                addAll(list, "Плащи", new String[][]{
+                addAll(list, 2, "Плащи", new String[][]{
                     {"CAPE_ABYSS", "Плащ Бездны"}, {"CAPE_ROYAL", "Королевский"}, {"CAPE_FROST", "Морозный"}, {"CAPE_EMERALD", "Изумрудный"}, {"CAPE_SUN", "Солнечный"},
                     {"CAPE_SHADOW", "Теневой"}, {"CAPE_SAKURA", "Сакура"}, {"CAPE_CYBER", "Кибер-неон"}, {"CAPE_CRIMSON", "Алый"}, {"CAPE_GOLD", "Золотой"},
                     {"CAPE_VOID", "Пустота"}, {"CAPE_OCEAN", "Океан"}, {"CAPE_TOXIC", "Токсик"}, {"CAPE_WHITE", "Белый шёлк"}, {"CAPE_LAVA", "Лавовый"},
@@ -147,7 +252,7 @@ public class CosmeticsScreen extends Screen {
                     list.add(new CardItem(f, f.replace(".png", ""), "Плащ PNG", TextureManager.getTexture("capes", f), true));
                 }
             }
-            case 3 -> addAll(list, "Голова", new String[][]{
+            case 3 -> addAll(list, 3, "Голова", new String[][]{
                 {"CAP_RED", "Красная кепка"}, {"CAP_BLACK", "Чёрная кепка"}, {"CAP_NEON", "Кибер-кепка"}, {"HAT_WITCH", "Шляпа ведьмы"},
                 {"HAT_COWBOY", "Ковбой-шляпа"}, {"SAMURAI_HELM", "Шлем самурая"}, {"TOPHAT", "Цилиндр"}, {"CROWN", "Корона короля"},
                 {"CROWN_ICE", "Ледяная корона"}, {"CAT_EARS_BLACK", "Чёрные ушки"}, {"CAT_EARS_WHITE", "Белые ушки"}, {"CAT_EARS_FOX", "Лисьи ушки"},
@@ -155,27 +260,27 @@ public class CosmeticsScreen extends Screen {
                 {"HALO_VOID", "Нимб Бездны"}, {"HALO_CYBER", "Кибер-нимб"}, {"VISOR", "Кибер-визор"}, {"VISOR_RED", "Красный визор"},
                 {"AVIATORS", "Очки-авиаторы"}, {"NINJA_BAND", "Повязка ниндзя"}, {"HEADPHONES", "Наушники"}, {"CROWN_DARK", "Тёмная корона"}
             });
-            case 4 -> addAll(list, "Шея", new String[][]{
+            case 4 -> addAll(list, 4, "Шея", new String[][]{
                 {"GOLD_CHAIN", "Золотая цепь"}, {"DIAMOND_CHAIN", "Алмазная цепь"}, {"SILVER_CHAIN", "Серебро-цепь"}, {"RUBY_CHAIN", "Рубин-цепь"},
                 {"EMERALD_CHAIN", "Изумруд-цепь"}, {"VOID_CHAIN", "Цепь Бездны"}, {"CHOKER", "Чокер с шипами"}, {"CHOKER_RED", "Красный чокер"},
                 {"CHOKER_GOLD", "Золотой чокер"}, {"CHOKER_NEON", "Неон-чокер"}, {"SCARF", "Красный шарф"}, {"SCARF_BLUE", "Синий шарф"},
                 {"SCARF_GREEN", "Зелёный шарф"}, {"SCARF_PURPLE", "Фиол. шарф"}, {"SCARF_WHITE", "Белый шарф"}, {"BANDANA", "Чёрная бандана"},
                 {"BANDANA_RED", "Красная бандана"}, {"BANDANA_BLUE", "Синяя бандана"}, {"BANDANA_PURPLE", "Фиол. бандана"}, {"TIE_RED", "Алый галстук"}
             });
-            case 5 -> addAll(list, "Пояс", new String[][]{
+            case 5 -> addAll(list, 5, "Пояс", new String[][]{
                 {"FOX_TAIL", "Лисий хвост"}, {"FOX_TAIL_WHITE", "Белый хвост"}, {"FOX_TAIL_SHADOW", "Теневой хвост"}, {"FOX_TAIL_GOLD", "Золотой хвост"},
                 {"DEMON_TAIL", "Хвост демона"}, {"DEMON_TAIL_VOID", "Хвост Бездны"}, {"DEMON_TAIL_ICE", "Ледяной хвост"}, {"DEMON_TAIL_GOLD", "Золотой хвост 2"},
                 {"BELT_KATANA", "Катана на поясе"}, {"BELT_KATANA_RED", "Алая катана"}, {"BELT_KATANA_CYAN", "Кибер-катана"}, {"AURA_RING", "Неон-аура"},
                 {"AURA_FIRE", "Огненная аура"}, {"AURA_FROST", "Ледяная аура"}, {"AURA_TOXIC", "Токсик-аура"}, {"AURA_GOLD", "Золотая аура"},
                 {"BELT_POUCHES", "Сумки на пояс"}, {"BELT_CHAMPION", "Пояс чемпиона"}, {"WOLF_TAIL", "Волчий хвост"}, {"CAT_TAIL", "Кошачий хвост"}
             });
-            case 6 -> addAll(list, "Питомец", new String[][]{
+            case 6 -> addAll(list, 6, "Питомец", new String[][]{
                 {"MINION", "Миньон"}, {"AMONGUS", "Амонгасик"}, {"DRAGON", "Мини-Дракон"}, {"WISP", "Дух-Огонёк"}, {"SLIME", "Мини-Слайм"},
                 {"GHOST", "Призрак"}, {"CUBE", "Золотой Куб"}, {"MINI_BEE", "Мини-Пчёлка"}, {"MINI_ROBOT", "Мини-Робот"}, {"CYBER_DRONE", "Кибер-Дрон"},
                 {"KITTY_PET", "Котёнок"}, {"FOX_PET", "Лисёнок"}, {"OWL_PET", "Совёнок"}, {"TURTLE_PET", "Черепашка"}, {"AXOLOTL_PET", "Аксолотль"},
                 {"PHOENIX_PET", "Мини-Феникс"}, {"MINI_GOLEM", "Мини-Голем"}, {"BAT_PET", "Летучая мышь"}, {"UFO", "НЛО-Тарелка"}, {"STAR_PET", "Звёздочка"}
             });
-            case 7 -> addAll(list, "Эффект", new String[][]{
+            case 7 -> addAll(list, 7, "Эффект", new String[][]{
                 {"HEART", "Сердечки"}, {"FLAME", "Огонь"}, {"SNOWFLAKE", "Снежинки"}, {"PORTAL", "Портал"}, {"SPARKLE", "Искры"},
                 {"SMOKE", "Дым"}, {"NOTES", "Ноты"}, {"TOTEM", "Тотем"}, {"SOUL", "Души"}, {"WATER", "Капли воды"},
                 {"LAVA", "Капли лавы"}, {"SLIME_PART", "Слизь"}, {"CHERRY", "Лепестки"}, {"END_ROD", "Свет Края"}, {"DRAGON_BREATH", "Дыхание"},
@@ -248,9 +353,6 @@ public class CosmeticsScreen extends Screen {
 
         List<CardItem> cards = buildCardsForTab();
         int gridX = winX + 38, gridY = winY + 28, cardW = 84, cardH = 52, gap = 5, startIdx = scrollRow * 3;
-        float age = (System.currentTimeMillis() % 100000L) / 50.0f;
-        float rot = (System.currentTimeMillis() % 4500L) / 4500.0f * 360.0f + userYawOffset;
-        VertexConsumerProvider.Immediate imm = MinecraftClient.getInstance().getBufferBuilders().getEntityVertexConsumers();
 
         for (int i = 0; i < 9; i++) {
             int idx = startIdx + i;
@@ -262,27 +364,8 @@ public class CosmeticsScreen extends Screen {
             context.fill(cx, cy, cx + cardW, cy + cardH, selected ? 0xFF241B3A : (hovered ? 0xFF222530 : 0xFF171920));
             drawRectBorder(context, cx, cy, cardW, cardH, selected ? 0xFFA855F7 : (hovered ? 0xFF6D28D9 : 0xFF282B38));
 
-            if (item.isCustomFile && item.previewTex != null) {
-                context.drawTexture(RenderPipelines.GUI_TEXTURED, item.previewTex, cx + 27, cy + 3, 0, 0, 30, 26, 30, 26);
-            } else {
-                MatrixStack ms = new MatrixStack();
-                ms.translate(cx + cardW / 2.0f, cy + 19.0f, 150.0f);
-                float sc = switch (tab) {
-                    case 0 -> 15.0f;
-                    case 1 -> 18.5f;
-                    case 2 -> 24.0f;
-                    case 3 -> 27.0f;
-                    case 4 -> 26.0f;
-                    case 5 -> 25.0f;
-                    case 6 -> 27.0f;
-                    default -> 24.0f;
-                };
-                ms.scale(sc, sc, sc);
-                ms.multiply(RotationAxis.POSITIVE_X.rotationDegrees(16.0f));
-                ms.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(rot + i * 20.0f));
-                if (tab == 3) ms.translate(0.0f, 0.50f, 0.0f);
-                CosmeticFeatureRenderer.renderPreview3D(ms, imm, tab, item.id, age);
-                imm.draw();
+            if (item.previewTex != null) {
+                context.drawTexture(RenderPipelines.GUI_TEXTURED, item.previewTex, cx + 26, cy + 3, 0, 0, 32, 32, 32, 32);
             }
 
             String shortTitle = item.title.length() > 13 ? item.title.substring(0, 12) + ".." : item.title;
@@ -298,15 +381,6 @@ public class CosmeticsScreen extends Screen {
             InventoryScreen.drawEntity(context, pX1 + 10, pY1 + 10, pX2 - 10, pY2 - 10, 52, 0.0625f, lookX, mouseY, this.client.player);
         }
         super.render(context, mouseX, mouseY, delta);
-    }
-
-    @Override
-    public boolean mouseDragged(Click click, double offsetX, double offsetY) {
-        if (click.button() == 0) {
-            userYawOffset += (float) offsetX * 1.4f;
-            return true;
-        }
-        return super.mouseDragged(click, offsetX, offsetY);
     }
 
     @Override
