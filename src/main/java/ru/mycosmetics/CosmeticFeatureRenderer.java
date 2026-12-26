@@ -1,244 +1,153 @@
 package ru.mycosmetics;
 
-import net.minecraft.client.model.Dilation;
-import net.minecraft.client.model.ModelData;
-import net.minecraft.client.model.ModelPart;
-import net.minecraft.client.model.ModelPartBuilder;
-import net.minecraft.client.model.ModelPartData;
-import net.minecraft.client.model.ModelTransform;
-import net.minecraft.client.model.TexturedModelData;
-import net.minecraft.client.render.OverlayTexture;
-import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.RenderLayers;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.render.*;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
-import net.minecraft.client.render.entity.feature.FeatureRenderer;
-import net.minecraft.client.render.entity.feature.FeatureRendererContext;
+import net.minecraft.client.render.entity.feature.*;
 import net.minecraft.client.render.entity.model.PlayerEntityModel;
 import net.minecraft.client.render.entity.state.PlayerEntityRenderState;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.Identifier;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.RotationAxis;
+import net.minecraft.util.math.*;
 
 public class CosmeticFeatureRenderer extends FeatureRenderer<PlayerEntityRenderState, PlayerEntityModel> {
-    private static final ModelPart WINGS_ROOT = createWingsData().createModel();
-    private static final ModelPart LEFT_WING = WINGS_ROOT.getChild("left_wing");
-    private static final ModelPart LEFT_TIP = LEFT_WING.getChild("left_tip");
-    private static final ModelPart RIGHT_WING = WINGS_ROOT.getChild("right_wing");
-    private static final ModelPart RIGHT_TIP = RIGHT_WING.getChild("right_tip");
-
-    private static final ModelPart BACK_PACK = box(8, 10, 4);
-    private static final ModelPart BACK_BLADE = box(2.5f, 20, 1.5f);
-    private static final ModelPart CAPE_MESH = box(10, 16, 1);
-    private static final ModelPart HEAD_CROWN = box(8.5f, 3.2f, 8.5f);
-    private static final ModelPart HEAD_HORN = box(1.8f, 6.5f, 1.8f);
-    private static final ModelPart NECK_RING = box(8.6f, 1.8f, 8.6f);
-    private static final ModelPart NECK_GEM = box(2.6f, 2.6f, 1.8f);
-    private static final ModelPart BELT_BAND = box(8.8f, 2.6f, 4.8f);
-    private static final ModelPart BELT_SIDE = box(1.8f, 6.2f, 2.6f);
-    private static final ModelPart PET_BODY = box(6, 6, 6);
-    private static final ModelPart PET_WING = box(4.5f, 2.5f, 1);
-    private static final ModelPart EFFECT_SHARD = box(1.8f, 1.8f, 1.8f);
-
     public CosmeticFeatureRenderer(FeatureRendererContext<PlayerEntityRenderState, PlayerEntityModel> ctx) {
         super(ctx);
     }
 
-    private static ModelPart box(float w, float h, float d) {
-        ModelData data = new ModelData();
-        data.getRoot().addChild("b",
-            ModelPartBuilder.create().uv(0, 0).cuboid(-w / 2f, -h / 2f, -d / 2f, w, h, d, new Dilation(0.01f)),
-            ModelTransform.NONE);
-        return TexturedModelData.of(data, 256, 256).createModel();
+    public static int[] getPalette(String id) {
+        return CosmeticPalettes.get(id);
     }
 
-    private static TexturedModelData createWingsData() {
-        ModelData data = new ModelData();
-        ModelPartData root = data.getRoot();
-        Dilation dil = new Dilation(0.01f);
-
-        // Полное покрытие текстуры 1024x1024 через textureScale(1024, 1024)
-        ModelPartData lw = root.addChild("left_wing",
-            ModelPartBuilder.create()
-                .uv(0, 0).cuboid(0.0f, -4.0f, -0.6f, 14.0f, 10.0f, 1.2f, dil)
-                .uv(0, 340).cuboid(2.0f, 4.5f, -0.5f, 11.0f, 8.0f, 1.0f, dil),
-            ModelTransform.of(1.2f, 3.0f, 2.3f, 0f, 0f, 0f));
-        lw.addChild("left_tip",
-            ModelPartBuilder.create()
-                .uv(0, 680).cuboid(0.0f, -3.0f, -0.5f, 14.0f, 9.0f, 1.0f, dil),
-            ModelTransform.of(13.5f, -0.5f, 0.0f, 0f, 0f, 0f));
-
-        ModelPartData rw = root.addChild("right_wing",
-            ModelPartBuilder.create()
-                .uv(0, 0).mirrored().cuboid(-14.0f, -4.0f, -0.6f, 14.0f, 10.0f, 1.2f, dil)
-                .uv(0, 340).mirrored().cuboid(-13.0f, 4.5f, -0.5f, 11.0f, 8.0f, 1.0f, dil),
-            ModelTransform.of(-1.2f, 3.0f, 2.3f, 0f, 0f, 0f));
-        rw.addChild("right_tip",
-            ModelPartBuilder.create()
-                .uv(0, 680).mirrored().cuboid(-14.0f, -3.0f, -0.5f, 14.0f, 9.0f, 1.0f, dil),
-            ModelTransform.of(-13.5f, -0.5f, 0.0f, 0f, 0f, 0f));
-
-        return TexturedModelData.of(data, 1024, 1024);
+    public static void renderPreview3D(MatrixStack matrices, VertexConsumerProvider.Immediate imm, int tab, String id, float age) {
+        int light = 15728880;
+        if (tab == 0) {
+            float flap = MathHelper.sin(age * 0.14f) * 0.25f + 0.35f;
+            CosmeticModels.renderWing(matrices, imm, id, light, age, flap, true);
+            CosmeticModels.renderWing(matrices, imm, id, light, age, flap, false);
+        } else if (tab == 1) {
+            CosmeticModels.renderBack(matrices, imm, id, light);
+        } else if (tab == 2) {
+            int[] p = getPalette(id);
+            CosmeticModels.box(matrices, imm, light, -0.26f, -0.42f, -0.02f, 0.26f, 0.42f, 0.02f, p[0], p[1], p[2]);
+            CosmeticModels.box(matrices, imm, light, -0.22f, -0.36f, -0.026f, 0.22f, 0.36f, 0.026f, p[3], p[4], p[5]);
+            CosmeticModels.box(matrices, imm, light, -0.06f, -0.25f, -0.032f, 0.06f, 0.25f, 0.032f, p[6], p[7], p[8]);
+        } else if (tab == 3) {
+            CosmeticModels.renderHead(matrices, imm, id, light, age);
+        } else if (tab == 4) {
+            CosmeticModels.renderNeck(matrices, imm, id, light);
+        } else if (tab == 5) {
+            CosmeticModels.renderWaist(matrices, imm, id, light, age);
+        } else if (tab == 6) {
+            CosmeticModels.renderPet(matrices, imm, id, light, age, 0.2f);
+        } else {
+            int[] p = getPalette(id);
+            matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(25.0f));
+            CosmeticModels.box(matrices, imm, light, -0.14f, -0.14f, -0.14f, 0.14f, 0.14f, 0.14f, p[0], p[1], p[2]);
+            matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(45.0f));
+            CosmeticModels.box(matrices, imm, light, -0.17f, -0.06f, -0.17f, 0.17f, 0.06f, 0.17f, p[3], p[4], p[5]);
+            CosmeticModels.box(matrices, imm, light, -0.06f, -0.24f, -0.06f, 0.06f, 0.24f, 0.06f, p[6], p[7], p[8]);
+        }
     }
 
     @Override
-    public void render(MatrixStack matrices, OrderedRenderCommandQueue queue, int light,
-                       PlayerEntityRenderState state, float yaw, float pitch) {
-        CosmeticConfig.State cfg = CosmeticConfig.get();
-        float time = cfg.animationsEnabled ? state.age : 0f;
-        boolean gliding = state.glidingTicks > 0;
-        float moveSpeed = state.limbSwingAmplitude;
+    public void render(MatrixStack matrices, OrderedRenderCommandQueue queue, int light, PlayerEntityRenderState state, float limbAngle, float limbDistance) {
+        MinecraftClient client = MinecraftClient.getInstance();
+        if (client.player == null || state.invisible) return;
+        if (state.playerName != null && !state.playerName.getString().equals(client.player.getName().getString())) return;
 
-        for (CosmeticPalettes.Slot slot : CosmeticPalettes.Slot.values()) {
-            String id = cfg.equipped.get(slot);
-            CosmeticPalettes.ItemDef item = CosmeticPalettes.find(slot, id);
-            if (item == null) continue;
+        CosmeticConfig cfg = CosmeticConfig.INSTANCE;
+        VertexConsumerProvider.Immediate imm = client.getBufferBuilders().getEntityVertexConsumers();
 
-            Identifier baseTex = TextureManager.getBaseTexture(item);
-            if (baseTex == null) continue;
-
-            RenderLayer baseLayer = RenderLayers.entityTranslucent(baseTex);
-            Identifier glowTex = TextureManager.getGlowTexture(item);
-            RenderLayer glowLayer = glowTex != null ? RenderLayers.entityTranslucent(glowTex) : null;
-
-            matrices.push();
-            if (slot == CosmeticPalettes.Slot.HEAD) {
-                getContextModel().head.applyTransform(matrices);
-            } else if (slot == CosmeticPalettes.Slot.PETS) {
-                float followDist = 1.35f + Math.min(0.65f, moveSpeed * 0.7f);
-                float sideWave = MathHelper.sin(time * 0.14f) * 0.42f;
-                float hop = Math.abs(MathHelper.sin(time * (0.18f + moveSpeed * 0.55f))) * (0.12f + moveSpeed * 0.25f);
-                matrices.translate(sideWave, 1.18f - hop, -followDist);
-            } else if (slot != CosmeticPalettes.Slot.EFFECTS) {
-                getContextModel().body.applyTransform(matrices);
+        if (cfg.wingStyle != null && !"NONE".equals(cfg.wingStyle)) {
+            float flap = MathHelper.sin(state.age * 0.20f) * 0.28f + 0.38f;
+            if (state.isGliding) flap = MathHelper.sin(state.age * 0.62f) * 0.52f + 0.60f;
+            if ("CUSTOM".equals(cfg.wingStyle)) {
+                Identifier tex = TextureManager.getTexture("wings", cfg.selectedWingFile);
+                if (tex != null) {
+                    for (boolean left : new boolean[]{true, false}) {
+                        matrices.push();
+                        matrices.translate(left ? -0.07f : 0.07f, 0.16f, 0.14f);
+                        matrices.multiply(RotationAxis.POSITIVE_Y.rotation(left ? flap : -flap));
+                        matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(left ? 10.0f : -10.0f));
+                        CosmeticModels.drawQuad(matrices, imm, tex, light, left ? -0.95f : 0.0f, -0.28f, left ? 0.0f : 0.95f, 0.62f, 255, 255, 255, 245);
+                        matrices.pop();
+                    }
+                }
+            } else {
+                CosmeticModels.renderWing(matrices, imm, cfg.wingStyle, light, state.age, flap, true);
+                CosmeticModels.renderWing(matrices, imm, cfg.wingStyle, light, state.age, flap, false);
             }
+        }
 
-            enqueueItem3D(item, matrices, queue, baseLayer, glowLayer, light, OverlayTexture.DEFAULT_UV, time, gliding, moveSpeed);
+        if (cfg.backStyle != null && !"NONE".equals(cfg.backStyle)) {
+            if ("SHIELD".equals(cfg.backStyle)) {
+                Identifier tex = TextureManager.getTexture("shields", cfg.selectedBackFile);
+                if (tex == null) tex = CosmeticsScreen.getMenuIcon("ABYSS", 0);
+                matrices.push();
+                matrices.translate(0.0f, 0.38f, 0.16f);
+                matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(15.0f));
+                CosmeticModels.box(matrices, imm, light, -0.30f, -0.36f, -0.015f, 0.30f, 0.36f, 0.005f, 60, 65, 75);
+                CosmeticModels.drawQuad(matrices, imm, tex, light, -0.28f, -0.34f, 0.28f, 0.34f, 255, 255, 255, 255);
+                matrices.pop();
+            } else if (cfg.backStyle.startsWith("CAPE")) {
+                Identifier tex = "CAPE_CUSTOM".equals(cfg.backStyle)
+                    ? TextureManager.getTexture("capes", cfg.selectedBackFile)
+                    : CosmeticsScreen.getMenuIcon(cfg.backStyle, 2);
+                if (tex == null) tex = CosmeticsScreen.getMenuIcon("CAPE_ABYSS", 2);
+                matrices.push();
+                matrices.translate(0.0f, 0.02f, 0.14f);
+                matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(
+                    Math.min(12.0f + MathHelper.sin(state.age * 0.15f) * 4.0f + limbDistance * 35.0f, 65.0f)
+                ));
+                CosmeticModels.drawQuad(matrices, imm, tex, light, -0.28f, 0.0f, 0.28f, 0.92f, 255, 255, 255, 255);
+                matrices.pop();
+            } else {
+                matrices.push();
+                matrices.translate(0.0f, 0.32f, 0.16f);
+                CosmeticModels.renderBack(matrices, imm, cfg.backStyle, light);
+                matrices.pop();
+            }
+        }
+
+        if (cfg.neckStyle != null && !"NONE".equals(cfg.neckStyle)) {
+            matrices.push();
+            this.getContextModel().body.applyTransform(matrices);
+            CosmeticModels.renderNeck(matrices, imm, cfg.neckStyle, light);
             matrices.pop();
         }
-    }
 
-    public static void enqueueItem3D(CosmeticPalettes.ItemDef item, MatrixStack m, OrderedRenderCommandQueue queue,
-                                     RenderLayer baseLayer, RenderLayer glowLayer, int light, int overlay,
-                                     float time, boolean gliding, float moveSpeed) {
-        if (item.slot() == CosmeticPalettes.Slot.WINGS) {
-            float amp = gliding ? 0.72f : 0.30f + Math.min(0.25f, moveSpeed * 0.4f);
-            float freq = gliding ? 0.30f : 0.14f;
-            float flap = MathHelper.sin(time * freq) * amp;
-            float tipWave = MathHelper.cos(time * freq - 0.7f) * 0.26f;
-
-            LEFT_WING.yaw = 0.42f + flap;
-            LEFT_WING.roll = -0.15f - flap * 0.28f;
-            LEFT_TIP.yaw = -0.22f + tipWave;
-
-            RIGHT_WING.yaw = -(0.42f + flap);
-            RIGHT_WING.roll = 0.15f + flap * 0.28f;
-            RIGHT_TIP.yaw = 0.22f - tipWave;
-
-            m.push();
-            m.translate(0.0, 0.04, 0.02);
-            float s = 0.0625f;
-            m.scale(s, s, s);
-            enqueuePart(WINGS_ROOT, m, queue, baseLayer, glowLayer, light, overlay);
-            m.pop();
-            return;
+        if (cfg.headStyle != null && !"NONE".equals(cfg.headStyle)) {
+            matrices.push();
+            this.getContextModel().head.applyTransform(matrices);
+            CosmeticModels.renderHead(matrices, imm, cfg.headStyle, light, state.age);
+            matrices.pop();
         }
 
-        float s = 0.0625f;
-        m.push();
-        m.scale(s, s, s);
-
-        switch (item.slot()) {
-            case BACK -> {
-                m.translate(0.0, 5.8, 4.2);
-                if (item.shapeVariant() == 0) {
-                    m.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(35f + MathHelper.sin(time * 0.08f) * 2f));
-                    enqueuePart(BACK_BLADE, m, queue, baseLayer, glowLayer, light, overlay);
-                } else if (item.shapeVariant() == 2) {
-                    m.multiply(RotationAxis.POSITIVE_Z.rotation(time * 0.04f));
-                    enqueuePart(BACK_BLADE, m, queue, baseLayer, glowLayer, light, overlay);
-                    m.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(90f));
-                    enqueuePart(BACK_BLADE, m, queue, baseLayer, glowLayer, light, overlay);
-                } else {
-                    m.translate(0.0, MathHelper.sin(time * 0.1f) * 0.2f, 0.0);
-                    enqueuePart(BACK_PACK, m, queue, baseLayer, glowLayer, light, overlay);
-                }
-            }
-            case CAPE -> {
-                m.translate(0.0, 8.2, 2.5);
-                float sway = 0.16f + Math.min(0.65f, moveSpeed * 0.65f) + MathHelper.sin(time * 0.12f) * 0.06f;
-                m.multiply(RotationAxis.POSITIVE_X.rotation(sway));
-                m.translate(0.0, -7.5, 0.0);
-                enqueuePart(CAPE_MESH, m, queue, baseLayer, glowLayer, light, overlay);
-            }
-            case HEAD -> {
-                if (item.shapeVariant() == 1) {
-                    m.translate(0.0, -10.8 + MathHelper.sin(time * 0.1f) * 0.35f, 0.0);
-                    m.multiply(RotationAxis.POSITIVE_Y.rotation(time * 0.05f));
-                    enqueuePart(HEAD_CROWN, m, queue, baseLayer, glowLayer, light, overlay);
-                } else if (item.shapeVariant() == 2) {
-                    for (int side : new int[]{-1, 1}) {
-                        m.push();
-                        m.translate(side * 4.0, -9.8, -0.6);
-                        m.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(side * 24f));
-                        enqueuePart(HEAD_HORN, m, queue, baseLayer, glowLayer, light, overlay);
-                        m.pop();
-                    }
-                } else {
-                    m.translate(0.0, -8.8, 0.0);
-                    enqueuePart(HEAD_CROWN, m, queue, baseLayer, glowLayer, light, overlay);
-                }
-            }
-            case NECK -> {
-                m.translate(0.0, 0.6, 0.0);
-                enqueuePart(NECK_RING, m, queue, baseLayer, glowLayer, light, overlay);
-                m.translate(0.0, 1.4, -2.5);
-                m.multiply(RotationAxis.POSITIVE_Y.rotation(MathHelper.sin(time * 0.08f) * 0.2f));
-                enqueuePart(NECK_GEM, m, queue, baseLayer, glowLayer, light, overlay);
-            }
-            case BELT -> {
-                m.translate(0.0, 11.2, 0.0);
-                enqueuePart(BELT_BAND, m, queue, baseLayer, glowLayer, light, overlay);
-                m.translate(4.8, 1.2, 0.0);
-                m.multiply(RotationAxis.POSITIVE_X.rotation(MathHelper.sin(time * 0.12f) * 0.12f));
-                enqueuePart(BELT_SIDE, m, queue, baseLayer, glowLayer, light, overlay);
-            }
-            case PETS -> {
-                float runLean = Math.min(0.45f, moveSpeed * 0.45f);
-                m.multiply(RotationAxis.POSITIVE_X.rotation(runLean));
-                m.multiply(RotationAxis.POSITIVE_Y.rotation(MathHelper.sin(time * 0.14f) * 0.25f));
-                enqueuePart(PET_BODY, m, queue, baseLayer, glowLayer, light, overlay);
-                for (int side : new int[]{-1, 1}) {
-                    m.push();
-                    m.translate(side * 4.2, -0.5, 0.0);
-                    m.multiply(RotationAxis.POSITIVE_Z.rotation(side * MathHelper.sin(time * 0.35f) * 0.55f));
-                    enqueuePart(PET_WING, m, queue, baseLayer, glowLayer, light, overlay);
-                    m.pop();
-                }
-            }
-            case EFFECTS -> {
-                for (int i = 0; i < 6; i++) {
-                    double a = time * 0.08 + i * (Math.PI / 3.0);
-                    float yOff = 10.0f + (float) Math.sin(time * 0.12 + i) * 5.0f;
-                    m.push();
-                    m.translate(Math.cos(a) * 11.5, yOff, Math.sin(a) * 11.5);
-                    m.multiply(RotationAxis.POSITIVE_Y.rotation(time * 0.15f + i));
-                    m.multiply(RotationAxis.POSITIVE_X.rotation(time * 0.12f));
-                    enqueuePart(EFFECT_SHARD, m, queue, baseLayer, glowLayer, light, overlay);
-                    m.pop();
-                }
-            }
-            case WINGS -> {
-            }
+        if (cfg.waistStyle != null && !"NONE".equals(cfg.waistStyle)) {
+            matrices.push();
+            this.getContextModel().body.applyTransform(matrices);
+            matrices.translate(0.0f, 0.65f, 0.0f);
+            CosmeticModels.renderWaist(matrices, imm, cfg.waistStyle, light, state.age);
+            matrices.pop();
         }
-        m.pop();
-    }
 
-    private static void enqueuePart(ModelPart part, MatrixStack m, OrderedRenderCommandQueue queue,
-                                    RenderLayer baseLayer, RenderLayer glowLayer, int light, int overlay) {
-        queue.submitModelPart(part, m, baseLayer, light, overlay, null);
-        if (glowLayer != null) {
-            queue.submitModelPart(part, m, glowLayer, 0xF000F0, overlay, null);
+        if (cfg.petStyle != null && !"NONE".equals(cfg.petStyle)) {
+            matrices.push();
+            boolean inAir = !client.player.isOnGround();
+            if (client.player.handSwinging) {
+                float orbit = state.age * 0.45f;
+                matrices.translate(MathHelper.sin(orbit) * 0.65f, 0.35f, -1.85f + MathHelper.cos(orbit) * 0.65f);
+                matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(state.age * 16.0f));
+            } else {
+                float jumpY = inAir ? -0.25f : 0.0f;
+                float walkSway = limbDistance > 0.05f ? MathHelper.sin(limbAngle * 0.8f) * 0.04f : 0.0f;
+                matrices.translate(0.62f + walkSway, 0.98f + jumpY, 0.25f);
+            }
+            CosmeticModels.renderPet(matrices, imm, cfg.petStyle, light, state.age, limbDistance);
+            matrices.pop();
         }
+
+        imm.draw();
     }
 }
