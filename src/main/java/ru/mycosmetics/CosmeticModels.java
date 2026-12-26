@@ -36,6 +36,53 @@ public class CosmeticModels {
         return id;
     }
 
+    public static void renderMenu3D(MatrixStack matrices, VertexConsumerProvider pr, int tabIdx, String id, float age) {
+        int light = 15728880;
+        matrices.push();
+        matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(age * 1.6f));
+        switch (tabIdx) {
+            case 0 -> {
+                matrices.scale(0.65f, 0.65f, 0.65f);
+                renderWing(matrices, pr, id, light, age, 0.35f, true);
+                renderWing(matrices, pr, id, light, age, 0.35f, false);
+            }
+            case 1 -> {
+                matrices.scale(0.85f, 0.85f, 0.85f);
+                renderBack(matrices, pr, id, light);
+            }
+            case 2 -> {
+                matrices.scale(0.85f, 0.85f, 0.85f);
+                matrices.translate(0.0f, -0.45f, -0.14f);
+                CapePhysicsRenderer.render(matrices, pr, id, null, light, age, 0.1f);
+            }
+            case 3 -> {
+                matrices.scale(1.15f, 1.15f, 1.15f);
+                matrices.translate(0.0f, 0.45f, 0.0f);
+                HatAndHeadModels.render(matrices, pr, id, light, age);
+            }
+            case 4 -> {
+                matrices.scale(1.25f, 1.25f, 1.25f);
+                matrices.translate(0.0f, -0.15f, 0.0f);
+                renderNeck(matrices, pr, id, light);
+            }
+            case 5 -> {
+                matrices.scale(1.05f, 1.05f, 1.05f);
+                renderWaist(matrices, pr, id, light, age);
+            }
+            case 6 -> {
+                matrices.scale(1.1f, 1.1f, 1.1f);
+                matrices.translate(0.0f, -0.1f, 0.0f);
+                PetModels.render(matrices, pr, id, light, age, 0.2f);
+            }
+            case 7 -> {
+                matrices.scale(0.75f, 0.75f, 0.75f);
+                matrices.translate(0.0f, -0.55f, 0.0f);
+                AuraModels.render(matrices, pr, id, light, age);
+            }
+        }
+        matrices.pop();
+    }
+
     public static void renderWing(MatrixStack m, VertexConsumerProvider pr, String style, int light, float age, float flap, boolean left) {
         int[] p = CosmeticPalettes.get(style);
         Identifier tex = getHdTex(style);
@@ -47,7 +94,6 @@ public class CosmeticModels {
         m.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(left ? 8.0f : -8.0f));
 
         if ("MECHA".equals(style) || "CYBER_PINK".equals(style) || "TOXIC".equals(style)) {
-            // Механические крылья-лезвия с реактивными соплами
             hdBox(m, pr, tex, light, left ? -0.22f : 0.0f, -0.09f, -0.04f, left ? 0.0f : 0.22f, 0.09f, 0.04f, 45, 48, 58);
             hdBox(m, pr, tex, 15728880, left ? -0.20f : 0.04f, -0.04f, -0.045f, left ? -0.04f : 0.20f, 0.04f, 0.045f, c2[0], c2[1], c2[2]);
             for (int i = 0; i < 6; i++) {
@@ -60,15 +106,12 @@ public class CosmeticModels {
                 m.pop();
             }
         } else if ("ABYSS".equals(style) || "PREDATOR".equals(style) || "VOID".equals(style) || "ANGEL_DARK".equals(style)) {
-            // Перепончатые крылья дракона/демона с костяными фалангами и когтями
             float[] bx = {0.0f, 0.28f, 0.62f, 0.96f};
             float[] by = {0.0f, -0.18f, -0.24f, -0.05f};
             for (int b = 0; b < 3; b++) {
                 hdBox(m, pr, tex, light, left ? -bx[b + 1] : bx[b], Math.min(by[b], by[b + 1]) - 0.025f, -0.022f, left ? -bx[b] : bx[b + 1], Math.max(by[b], by[b + 1]) + 0.025f, 0.022f, 35, 30, 42);
             }
-            // Верхний коготь на сгибе
             hdBox(m, pr, tex, 15728880, left ? -0.66f : 0.58f, -0.34f, -0.015f, left ? -0.58f : 0.66f, -0.22f, 0.015f, c2[0], c2[1], c2[2]);
-            // Мембрана между спицами
             for (int r = 0; r < 5; r++) {
                 m.push();
                 m.translate(dir * (0.25f + r * 0.14f), -0.15f, 0.0f);
@@ -79,7 +122,6 @@ public class CosmeticModels {
                 m.pop();
             }
         } else if ("ASTRAL".equals(style) || "FROST".equals(style) || "EMERALD".equals(style) || "SAPPHIRE".equals(style) || "AMETHYST".equals(style) || "RUBY".equals(style)) {
-            // Парящие кристальные крылья (осколки не соединены жёстко и вращаются)
             for (int k = 0; k < 9; k++) {
                 m.push();
                 float floatY = MathHelper.sin(age * 0.15f + k * 0.8f) * 0.03f;
@@ -94,7 +136,6 @@ public class CosmeticModels {
                 m.pop();
             }
         } else {
-            // Пышные перьевые крылья (Валькирия, Феникс, Сакура, Солнечный свет, Роза)
             for (int b = 0; b < 7; b++) {
                 float t = b / 6.0f, xA = b * 0.075f, xB = xA + 0.095f, yOff = -b * 0.012f;
                 hdBox(m, pr, tex, light, left ? -xB : xA, -0.085f + yOff, -0.032f, left ? -xA : xB, 0.055f + yOff, 0.032f,
@@ -199,100 +240,20 @@ public class CosmeticModels {
     }
 
     public static void renderHead(MatrixStack m, VertexConsumerProvider pr, String style, int light, float age) {
-        int[] p = CosmeticPalettes.get(style);
-        Identifier tex = getHdTex(style);
-        if (style.startsWith("CAP_")) {
-            hdBox(m, pr, tex, light, -0.265f, -0.56f, -0.265f, 0.265f, -0.46f, 0.265f, 255, 255, 255);
-            hdBox(m, pr, tex, light, -0.22f, -0.61f, -0.22f, 0.22f, -0.56f, 0.22f, 255, 255, 255);
-            hdBox(m, pr, tex, 15728880, -0.03f, -0.635f, -0.03f, 0.03f, -0.61f, 0.03f, p[6], p[7], p[8]);
-            hdBox(m, pr, tex, light, -0.23f, -0.495f, -0.45f, 0.23f, -0.465f, -0.25f, p[3], p[4], p[5]);
-            hdBox(m, pr, tex, 15728880, -0.065f, -0.56f, -0.276f, 0.065f, -0.50f, -0.26f, p[6], p[7], p[8]);
-        } else if ("HAT_WITCH".equals(style)) {
-            hdBox(m, pr, tex, light, -0.42f, -0.50f, -0.42f, 0.42f, -0.465f, 0.42f, 255, 255, 255);
-            hdBox(m, pr, tex, light, -0.24f, -0.62f, -0.24f, 0.24f, -0.50f, 0.24f, p[3], p[4], p[5]);
-            hdBox(m, pr, tex, 15728880, -0.25f, -0.545f, -0.25f, 0.25f, -0.50f, 0.25f, p[6], p[7], p[8]);
-            hdBox(m, pr, tex, 15728880, -0.05f, -0.55f, -0.26f, 0.05f, -0.495f, -0.245f, 255, 215, 60);
-            hdBox(m, pr, tex, light, -0.17f, -0.74f, -0.14f, 0.17f, -0.62f, 0.18f, 255, 255, 255);
-            hdBox(m, pr, tex, light, -0.10f, -0.86f, -0.02f, 0.10f, -0.74f, 0.16f, p[3], p[4], p[5]);
-        } else if ("HAT_COWBOY".equals(style)) {
-            hdBox(m, pr, tex, light, -0.38f, -0.50f, -0.38f, 0.38f, -0.465f, 0.38f, 255, 255, 255);
-            hdBox(m, pr, tex, light, -0.43f, -0.54f, -0.32f, -0.36f, -0.48f, 0.32f, 255, 255, 255);
-            hdBox(m, pr, tex, light, 0.36f, -0.54f, -0.32f, 0.43f, -0.48f, 0.32f, 255, 255, 255);
-            hdBox(m, pr, tex, light, -0.22f, -0.64f, -0.22f, 0.22f, -0.50f, 0.22f, p[3], p[4], p[5]);
-            hdBox(m, pr, tex, 15728880, -0.23f, -0.54f, -0.23f, 0.23f, -0.50f, 0.23f, p[6], p[7], p[8]);
-        } else if ("TOPHAT".equals(style)) {
-            hdBox(m, pr, tex, light, -0.36f, -0.50f, -0.36f, 0.36f, -0.465f, 0.36f, 255, 255, 255);
-            hdBox(m, pr, tex, light, -0.22f, -0.76f, -0.22f, 0.22f, -0.50f, 0.22f, 255, 255, 255);
-            hdBox(m, pr, tex, 15728880, -0.23f, -0.56f, -0.23f, 0.23f, -0.50f, 0.23f, p[3], p[4], p[5]);
-        } else if ("SAMURAI_HELM".equals(style)) {
-            hdBox(m, pr, tex, light, -0.29f, -0.58f, -0.29f, 0.29f, -0.45f, 0.29f, 255, 255, 255);
-            hdBox(m, pr, tex, light, -0.32f, -0.47f, -0.10f, 0.32f, -0.30f, 0.32f, p[3], p[4], p[5]);
-            hdBox(m, pr, tex, 15728880, -0.24f, -0.72f, -0.30f, -0.05f, -0.55f, -0.27f, p[6], p[7], p[8]);
-            hdBox(m, pr, tex, 15728880, 0.05f, -0.72f, -0.30f, 0.24f, -0.55f, -0.27f, p[6], p[7], p[8]);
-            hdBox(m, pr, tex, 15728880, -0.045f, -0.65f, -0.315f, 0.045f, -0.52f, -0.27f, p[6], p[7], p[8]);
-        } else if ("AVIATORS".equals(style)) {
-            hdBox(m, pr, tex, light, -0.27f, -0.33f, -0.275f, 0.27f, -0.30f, -0.255f, 255, 255, 255);
-            hdBox(m, pr, tex, 15728880, -0.23f, -0.31f, -0.285f, -0.04f, -0.21f, -0.265f, p[3], p[4], p[5]);
-            hdBox(m, pr, tex, 15728880, 0.04f, -0.31f, -0.285f, 0.23f, -0.21f, -0.265f, p[3], p[4], p[5]);
-        } else if ("NINJA_BAND".equals(style)) {
-            hdBox(m, pr, tex, light, -0.275f, -0.42f, -0.275f, 0.275f, -0.34f, 0.275f, 255, 255, 255);
-            hdBox(m, pr, tex, 15728880, -0.14f, -0.41f, -0.285f, 0.14f, -0.35f, -0.265f, p[3], p[4], p[5]);
-            hdBox(m, pr, tex, light, -0.06f, -0.39f, 0.275f, 0.06f, -0.14f, 0.33f, p[6], p[7], p[8]);
-        } else if (style.startsWith("HALO")) {
-            m.push(); m.translate(0.0f, -0.64f, 0.0f); m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(age * 3.0f));
-            hdBox(m, pr, tex, 15728880, -0.20f, -0.018f, -0.20f, 0.20f, 0.018f, -0.14f, p[3], p[4], p[5]);
-            hdBox(m, pr, tex, 15728880, -0.20f, -0.018f, 0.14f, 0.20f, 0.018f, 0.20f, p[3], p[4], p[5]);
-            hdBox(m, pr, tex, 15728880, -0.20f, -0.018f, -0.14f, -0.14f, 0.018f, 0.14f, 255, 255, 255);
-            hdBox(m, pr, tex, 15728880, 0.14f, -0.018f, -0.14f, 0.20f, 0.018f, 0.14f, 255, 255, 255);
-            m.pop();
-        } else if (style.startsWith("CROWN")) {
-            hdBox(m, pr, tex, light, -0.265f, -0.56f, -0.265f, 0.265f, -0.48f, 0.265f, 255, 255, 255);
-            for (float cx : new float[]{-0.21f, 0.0f, 0.21f}) {
-                float h = cx == 0.0f ? -0.68f : -0.65f;
-                hdBox(m, pr, tex, light, cx - 0.05f, h, -0.265f, cx + 0.05f, -0.56f, -0.18f, p[3], p[4], p[5]);
-                hdBox(m, pr, tex, light, cx - 0.05f, h, 0.18f, cx + 0.05f, -0.56f, 0.265f, p[3], p[4], p[5]);
-            }
-            hdBox(m, pr, tex, 15728880, -0.035f, -0.545f, -0.278f, 0.035f, -0.495f, -0.255f, p[6], p[7], p[8]);
-            hdBox(m, pr, tex, 15728880, -0.17f, -0.54f, -0.275f, -0.12f, -0.50f, -0.255f, p[6], p[7], p[8]);
-            hdBox(m, pr, tex, 15728880, 0.12f, -0.54f, -0.275f, 0.17f, -0.50f, -0.255f, p[6], p[7], p[8]);
-        } else if ("HEADPHONES".equals(style)) {
-            hdBox(m, pr, tex, light, -0.29f, -0.54f, -0.04f, 0.29f, -0.50f, 0.04f, 35, 35, 45);
-            hdBox(m, pr, tex, light, -0.30f, -0.50f, -0.03f, -0.26f, -0.32f, 0.03f, 35, 35, 45);
-            hdBox(m, pr, tex, light, 0.26f, -0.50f, -0.03f, 0.30f, -0.32f, 0.03f, 35, 35, 45);
-            hdBox(m, pr, tex, light, -0.33f, -0.36f, -0.09f, -0.26f, -0.18f, 0.09f, 255, 255, 255);
-            hdBox(m, pr, tex, light, 0.26f, -0.36f, -0.09f, 0.33f, -0.18f, 0.09f, 255, 255, 255);
-            hdBox(m, pr, tex, 15728880, -0.34f, -0.32f, -0.06f, -0.32f, -0.22f, 0.06f, p[6], p[7], p[8]);
-            hdBox(m, pr, tex, 15728880, 0.32f, -0.32f, -0.06f, 0.34f, -0.22f, 0.06f, p[6], p[7], p[8]);
-        } else if (style.startsWith("VISOR")) {
-            hdBox(m, pr, tex, light, -0.275f, -0.34f, -0.285f, 0.275f, -0.19f, -0.245f, 35, 35, 45);
-            hdBox(m, pr, tex, 15728880, -0.24f, -0.31f, -0.295f, 0.24f, -0.22f, -0.275f, p[3], p[4], p[5]);
-        } else if (style.startsWith("CAT_EARS")) {
-            hdBox(m, pr, tex, light, -0.26f, -0.51f, -0.03f, 0.26f, -0.48f, 0.03f, 35, 35, 42);
-            hdBox(m, pr, tex, light, -0.24f, -0.63f, -0.04f, -0.08f, -0.50f, 0.04f, 255, 255, 255);
-            hdBox(m, pr, tex, light, -0.20f, -0.61f, -0.048f, -0.12f, -0.51f, -0.035f, p[3], p[4], p[5]);
-            hdBox(m, pr, tex, light, 0.08f, -0.63f, -0.04f, 0.24f, -0.50f, 0.04f, 255, 255, 255);
-            hdBox(m, pr, tex, light, 0.12f, -0.61f, -0.048f, 0.20f, -0.51f, -0.035f, p[3], p[4], p[5]);
-        } else {
-            hdBox(m, pr, tex, light, -0.25f, -0.57f, -0.07f, -0.15f, -0.49f, 0.03f, 255, 255, 255);
-            hdBox(m, pr, tex, light, -0.28f, -0.65f, -0.09f, -0.19f, -0.57f, -0.01f, p[3], p[4], p[5]);
-            hdBox(m, pr, tex, 15728880, -0.26f, -0.73f, -0.11f, -0.20f, -0.65f, -0.05f, p[6], p[7], p[8]);
-            hdBox(m, pr, tex, light, 0.15f, -0.57f, -0.07f, 0.25f, -0.49f, 0.03f, 255, 255, 255);
-            hdBox(m, pr, tex, light, 0.19f, -0.65f, -0.09f, 0.28f, -0.57f, -0.01f, p[3], p[4], p[5]);
-            hdBox(m, pr, tex, 15728880, 0.20f, -0.73f, -0.11f, 0.26f, -0.65f, -0.05f, p[6], p[7], p[8]);
-        }
+        HatAndHeadModels.render(m, pr, style, light, age);
     }
 
     public static void renderNeck(MatrixStack m, VertexConsumerProvider pr, String style, int light) {
         int[] p = CosmeticPalettes.get(style);
         Identifier tex = getHdTex(style);
         if (style.endsWith("CHAIN")) {
-            hdBox(m, pr, tex, light, -0.16f, 0.00f, -0.14f, 0.16f, 0.035f, 0.14f, 255, 255, 255);
+            hdBox(m, pr, tex, light, -0.16f, 0.00f, -0.14f, 0.16f, 0.035f, 0.14f, p[0], p[1], p[2]);
             hdBox(m, pr, tex, light, -0.11f, 0.035f, -0.145f, -0.07f, 0.18f, -0.13f, p[3], p[4], p[5]);
             hdBox(m, pr, tex, light, 0.07f, 0.035f, -0.145f, 0.11f, 0.18f, -0.13f, p[3], p[4], p[5]);
-            hdBox(m, pr, tex, light, -0.055f, 0.18f, -0.155f, 0.055f, 0.29f, -0.13f, 255, 255, 255);
+            hdBox(m, pr, tex, light, -0.055f, 0.18f, -0.155f, 0.055f, 0.29f, -0.13f, p[0], p[1], p[2]);
             hdBox(m, pr, tex, 15728880, -0.03f, 0.205f, -0.165f, 0.03f, 0.265f, -0.15f, p[6], p[7], p[8]);
         } else if (style.startsWith("CHOKER")) {
-            hdBox(m, pr, tex, light, -0.18f, -0.02f, -0.15f, 0.18f, 0.045f, 0.15f, 255, 255, 255);
+            hdBox(m, pr, tex, light, -0.18f, -0.02f, -0.15f, 0.18f, 0.045f, 0.15f, 25, 25, 32);
             hdBox(m, pr, tex, 15728880, -0.025f, -0.005f, -0.185f, 0.025f, 0.03f, -0.15f, p[3], p[4], p[5]);
             hdBox(m, pr, tex, 15728880, -0.12f, -0.005f, -0.18f, -0.07f, 0.03f, -0.15f, p[6], p[7], p[8]);
             hdBox(m, pr, tex, 15728880, 0.07f, -0.005f, -0.18f, 0.12f, 0.03f, -0.15f, p[6], p[7], p[8]);
@@ -302,7 +263,7 @@ public class CosmeticModels {
             hdBox(m, pr, tex, light, -0.045f, 0.08f, -0.15f, 0.045f, 0.34f, -0.13f, p[3], p[4], p[5]);
             hdBox(m, pr, tex, light, -0.03f, 0.34f, -0.15f, 0.03f, 0.39f, -0.13f, p[6], p[7], p[8]);
         } else {
-            hdBox(m, pr, tex, light, -0.27f, -0.03f, -0.17f, 0.27f, 0.08f, 0.17f, 255, 255, 255);
+            hdBox(m, pr, tex, light, -0.27f, -0.03f, -0.17f, 0.27f, 0.08f, 0.17f, p[0], p[1], p[2]);
             hdBox(m, pr, tex, light, 0.04f, 0.08f, -0.18f, 0.17f, 0.36f, -0.14f, p[3], p[4], p[5]);
             hdBox(m, pr, tex, light, 0.04f, 0.36f, -0.18f, 0.17f, 0.41f, -0.14f, p[6], p[7], p[8]);
         }
@@ -317,7 +278,7 @@ public class CosmeticModels {
             float[] sizes = {0.08f, 0.11f, 0.12f, 0.09f};
             for (int s = 0; s < 4; s++) {
                 m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(wag * 0.45f));
-                int r = s == 3 ? p[6] : 255, g = s == 3 ? p[7] : 255, b = s == 3 ? p[8] : 255;
+                int r = s == 3 ? p[6] : p[0], g = s == 3 ? p[7] : p[1], b = s == 3 ? p[8] : p[2];
                 hdBox(m, pr, tex, light, -sizes[s], -sizes[s], 0.0f, sizes[s], sizes[s], 0.16f, r, g, b);
                 m.translate(0.0f, -0.02f, 0.15f);
             }
@@ -326,7 +287,7 @@ public class CosmeticModels {
             m.push(); m.translate(0.0f, 0.0f, 0.14f); m.multiply(RotationAxis.POSITIVE_X.rotationDegrees(22.0f));
             for (int s = 0; s < 4; s++) {
                 m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(wag * 0.55f));
-                hdBox(m, pr, tex, light, -0.025f, -0.025f, 0.0f, 0.025f, 0.025f, 0.14f, 255, 255, 255);
+                hdBox(m, pr, tex, light, -0.025f, -0.025f, 0.0f, 0.025f, 0.025f, 0.14f, p[0], p[1], p[2]);
                 m.translate(0.0f, -0.015f, 0.135f);
             }
             hdBox(m, pr, tex, 15728880, -0.07f, -0.035f, 0.0f, 0.07f, 0.035f, 0.10f, p[3], p[4], p[5]);
@@ -334,8 +295,8 @@ public class CosmeticModels {
             m.pop();
         } else if (style.startsWith("AURA_")) {
             m.push(); m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(age * 4.0f));
-            hdBox(m, pr, tex, 15728880, -0.45f, -0.02f, -0.45f, 0.45f, 0.02f, -0.41f, 255, 255, 255);
-            hdBox(m, pr, tex, 15728880, -0.45f, -0.02f, 0.41f, 0.45f, 0.02f, 0.45f, 255, 255, 255);
+            hdBox(m, pr, tex, 15728880, -0.45f, -0.02f, -0.45f, 0.45f, 0.02f, -0.41f, p[0], p[1], p[2]);
+            hdBox(m, pr, tex, 15728880, -0.45f, -0.02f, 0.41f, 0.45f, 0.02f, 0.45f, p[0], p[1], p[2]);
             hdBox(m, pr, tex, 15728880, -0.45f, -0.02f, -0.45f, -0.41f, 0.02f, 0.45f, p[3], p[4], p[5]);
             hdBox(m, pr, tex, 15728880, 0.41f, -0.02f, -0.45f, 0.45f, 0.02f, 0.45f, p[3], p[4], p[5]);
             m.pop();
@@ -346,7 +307,7 @@ public class CosmeticModels {
             hdBox(m, pr, tex, light, 0.24f, -0.03f, -0.08f, 0.28f, 0.08f, 0.08f, p[3], p[4], p[5]);
         } else {
             m.push(); m.translate(-0.28f, 0.02f, 0.0f); m.multiply(RotationAxis.POSITIVE_X.rotationDegrees(18.0f));
-            hdBox(m, pr, tex, light, -0.03f, -0.03f, -0.45f, 0.03f, 0.03f, 0.55f, 255, 255, 255);
+            hdBox(m, pr, tex, light, -0.03f, -0.03f, -0.45f, 0.03f, 0.03f, 0.55f, 35, 32, 42);
             hdBox(m, pr, tex, light, -0.055f, -0.055f, -0.47f, 0.055f, 0.055f, -0.44f, p[3], p[4], p[5]);
             hdBox(m, pr, tex, 15728880, -0.024f, -0.024f, -0.68f, 0.024f, 0.024f, -0.47f, p[6], p[7], p[8]);
             m.pop();
@@ -375,7 +336,7 @@ public class CosmeticModels {
         Matrix4f m = matrices.peek().getPositionMatrix();
         quad(vc, m, x1, y1, z2, x2, y1, z2, x2, y2, z2, x1, y2, z2, (int) (r * 0.96f), (int) (g * 0.96f), (int) (b * 0.96f), 255, light);
         quad(vc, m, x2, y1, z1, x1, y1, z1, x1, y2, z1, x2, y2, z1, (int) (r * 0.96f), (int) (g * 0.96f), (int) (b * 0.96f), 255, light);
-                quad(vc, m, x1, y1, z1, x1, y1, z2, x1, y2, z2, x1, y2, z1, (int) (r * 0.85f), (int) (g * 0.85f), (int) (b * 0.85f), 255, light);
+        quad(vc, m, x1, y1, z1, x1, y1, z2, x1, y2, z2, x1, y2, z1, (int) (r * 0.85f), (int) (g * 0.85f), (int) (b * 0.85f), 255, light);
         quad(vc, m, x2, y1, z2, x2, y1, z1, x2, y2, z1, x2, y2, z2, (int) (r * 0.85f), (int) (g * 0.85f), (int) (b * 0.85f), 255, light);
         quad(vc, m, x1, y1, z1, x2, y1, z1, x2, y1, z2, x1, y1, z2, r, g, b, 255, light);
         quad(vc, m, x1, y2, z2, x2, y2, z2, x2, y2, z1, x1, y2, z1, (int) (r * 0.72f), (int) (g * 0.72f), (int) (b * 0.72f), 255, light);
@@ -388,5 +349,3 @@ public class CosmeticModels {
         vc.vertex(m, x4, y4, z4).color(r, g, b, a).texture(0, 1).overlay(OverlayTexture.DEFAULT_UV).light(light).normal(0, 1, 0);
     }
 }
-
-             
