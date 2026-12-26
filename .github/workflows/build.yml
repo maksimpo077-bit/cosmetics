@@ -13,7 +13,6 @@ jobs:
         run: |
           python3 - << 'EOF'
           renderer = '''package ru.mycosmetics;
-
           import net.minecraft.client.MinecraftClient;
           import net.minecraft.client.render.OverlayTexture;
           import net.minecraft.client.render.RenderLayers;
@@ -38,13 +37,10 @@ jobs:
               private static final Identifier WHITE = Identifier.ofVanilla("textures/misc/white.png");
               private static final Map<String, Identifier> ICONS = new HashMap<>();
 
-              public CosmeticFeatureRenderer(FeatureRendererContext<PlayerEntityRenderState, PlayerEntityModel> context) {
-                  super(context);
-              }
+              public CosmeticFeatureRenderer(FeatureRendererContext<PlayerEntityRenderState, PlayerEntityModel> context) { super(context); }
 
               public static int[] getPalette(String id) {
                   return switch (id) {
-                      // КРЫЛЬЯ (20)
                       case "VALKYRIE" -> new int[]{235,195,85, 250,248,242, 210,228,250};
                       case "ABYSS" -> new int[]{18,14,28, 58,22,108, 155,65,225};
                       case "ROSE" -> new int[]{245,240,242, 235,110,130, 195,25,55};
@@ -65,7 +61,6 @@ jobs:
                       case "TOXIC" -> new int[]{25,45,15, 95,185,25, 195,255,55};
                       case "ANGEL_DARK" -> new int[]{20,20,25, 65,65,75, 190,195,210};
                       case "ASTRAL" -> new int[]{25,35,75, 85,135,215, 255,215,145};
-                      // СПИНА (20)
                       case "KATANAS" -> new int[]{165,175,190, 245,55,75, 240,190,45};
                       case "KATANAS_ICE" -> new int[]{140,210,245, 40,185,255, 220,250,255};
                       case "KATANAS_GOLD" -> new int[]{185,135,25, 250,205,55, 255,245,165};
@@ -86,7 +81,6 @@ jobs:
                       case "JETPACK" -> new int[]{75,85,95, 185,45,45, 0,225,255};
                       case "GUITAR" -> new int[]{145,65,25, 215,125,45, 245,235,215};
                       case "QUIVER" -> new int[]{95,58,32, 135,85,45, 235,235,240};
-                      // ПЛАЩИ (20)
                       case "CAPE_ABYSS" -> new int[]{18,14,28, 74,20,140, 170,0,255};
                       case "CAPE_ROYAL" -> new int[]{115,15,25, 185,25,45, 245,195,45};
                       case "CAPE_FROST" -> new int[]{15,55,105, 45,145,225, 185,240,255};
@@ -107,7 +101,6 @@ jobs:
                       case "CAPE_STORM" -> new int[]{30,35,55, 65,85,135, 165,205,255};
                       case "CAPE_AMBER" -> new int[]{95,45,10, 195,115,20, 255,195,55};
                       case "CAPE_NEON" -> new int[]{35,10,55, 185,25,165, 0,235,255};
-                      // ГОЛОВА (20)
                       case "CAT_EARS_BLACK" -> new int[]{28,28,36, 255,130,175, 45,45,55};
                       case "CAT_EARS_WHITE" -> new int[]{245,245,250, 255,130,175, 215,215,225};
                       case "CAT_EARS_FOX" -> new int[]{225,105,25, 255,245,235, 45,35,30};
@@ -128,7 +121,6 @@ jobs:
                       case "VISOR_GOLD" -> new int[]{35,30,25, 255,195,35, 255,245,165};
                       case "HEADPHONES" -> new int[]{30,32,38, 135,45,235, 195,125,255};
                       case "TOPHAT" -> new int[]{24,24,30, 195,30,45, 245,195,45};
-                      // ШЕЯ (20)
                       case "GOLD_CHAIN" -> new int[]{235,175,35, 255,225,90, 220,30,60};
                       case "DIAMOND_CHAIN" -> new int[]{60,210,245, 160,245,255, 0,255,255};
                       case "SILVER_CHAIN" -> new int[]{165,175,185, 215,225,235, 95,185,255};
@@ -149,7 +141,6 @@ jobs:
                       case "BANDANA_BLUE" -> new int[]{24,65,145, 18,50,115, 75,145,235};
                       case "BANDANA_PURPLE" -> new int[]{85,24,135, 65,18,105, 165,75,235};
                       case "TIE_RED" -> new int[]{235,235,240, 185,25,35, 235,55,65};
-                      // ПОЯС (20)
                       case "FOX_TAIL" -> new int[]{215,95,20, 245,150,55, 252,248,242};
                       case "FOX_TAIL_WHITE" -> new int[]{215,220,230, 238,242,248, 255,255,255};
                       case "FOX_TAIL_SHADOW" -> new int[]{25,25,32, 55,35,85, 165,75,235};
@@ -170,7 +161,6 @@ jobs:
                       case "BELT_CHAMPION" -> new int[]{30,30,36, 245,190,35, 235,30,55};
                       case "WOLF_TAIL" -> new int[]{75,80,88, 125,130,140, 215,220,228};
                       case "CAT_TAIL" -> new int[]{28,28,34, 45,45,55, 255,135,175};
-                      // ПИТОМЦЫ (20)
                       case "DRAGON" -> new int[]{45,32,65, 150,45,220, 220,60,255};
                       case "DRAGON_FIRE" -> new int[]{115,25,15, 235,85,20, 255,215,45};
                       case "DRAGON_ICE" -> new int[]{25,75,125, 75,185,245, 215,250,255};
@@ -191,7 +181,6 @@ jobs:
                       case "CUBE_EMERALD" -> new int[]{45,45,55, 30,215,95, 135,255,175};
                       case "MINI_BEE" -> new int[]{245,195,35, 35,30,25, 215,240,255};
                       case "MINI_ROBOT" -> new int[]{115,125,138, 65,75,88, 0,230,255};
-                      // ЭФФЕКТЫ (20)
                       default -> new int[]{255,65,125, 255,165,55, 165,75,255};
                   };
               }
@@ -203,7 +192,6 @@ jobs:
                   int c0 = 0xFF000000 | (p[0] << 16) | (p[1] << 8) | p[2];
                   int c1 = 0xFF000000 | (p[3] << 16) | (p[4] << 8) | p[5];
                   int c2 = 0xFF000000 | (p[6] << 16) | (p[7] << 8) | p[8];
-
                   for (int x = 0; x < 64; x++) {
                       for (int y = 0; y < 64; y++) {
                           double u = x / 64.0, v = y / 64.0, symU = Math.abs(u - 0.5) * 2.0;
@@ -215,8 +203,7 @@ jobs:
                                   col = r < 0.35 ? c0 : (r < 0.72 ? c1 : c2);
                               }
                           } else if (id.startsWith("KATANAS")) {
-                              if ((Math.abs((u - 0.5) - (v - 0.5)) < 0.055 || Math.abs((u - 0.5) + (v - 0.5)) < 0.055) && v > 0.14 && v < 0.86)
-                                  col = v > 0.68 ? 0xFF263238 : (v > 0.62 ? c2 : c1);
+                              if ((Math.abs((u - 0.5) - (v - 0.5)) < 0.055 || Math.abs((u - 0.5) + (v - 0.5)) < 0.055) && v > 0.14 && v < 0.86) col = v > 0.68 ? 0xFF263238 : (v > 0.62 ? c2 : c1);
                           } else if (id.startsWith("SCYTHE") || id.startsWith("AXE")) {
                               if (Math.abs((u - 0.38) - (v - 0.5) * 0.35) < 0.04 && v > 0.14 && v < 0.88) col = c0;
                               if (v > 0.14 && v < 0.30 && u > 0.28 && u < 0.82) col = v > 0.23 ? c2 : c1;
@@ -273,7 +260,6 @@ jobs:
                   MinecraftClient client = MinecraftClient.getInstance();
                   if (client.player == null || state.invisible) return;
                   if (state.playerName != null && !state.playerName.getString().equals(client.player.getName().getString())) return;
-
                   CosmeticConfig cfg = CosmeticConfig.INSTANCE;
                   VertexConsumerProvider.Immediate immediate = client.getBufferBuilders().getEntityVertexConsumers();
 
@@ -283,18 +269,13 @@ jobs:
                       if ("CUSTOM".equals(cfg.wingStyle)) {
                           Identifier tex = TextureManager.getTexture("wings", cfg.selectedWingFile);
                           if (tex != null) { renderCustomWing(matrices, immediate, tex, light, flap, true); renderCustomWing(matrices, immediate, tex, light, flap, false); }
-                      } else {
-                          renderSculptedWing(matrices, immediate, cfg.wingStyle, light, state.age, flap, true);
-                          renderSculptedWing(matrices, immediate, cfg.wingStyle, light, state.age, flap, false);
-                      }
+                      } else { renderSculptedWing(matrices, immediate, cfg.wingStyle, light, state.age, flap, true); renderSculptedWing(matrices, immediate, cfg.wingStyle, light, state.age, flap, false); }
                   }
 
                   if (cfg.backStyle != null && !"NONE".equals(cfg.backStyle)) {
                       int[] p = getPalette(cfg.backStyle);
-                      if (cfg.backStyle.startsWith("KATANAS")) {
-                          renderDetailedKatana(matrices, immediate, light, 36.0f, p);
-                          renderDetailedKatana(matrices, immediate, light, -36.0f, p);
-                      } else if (cfg.backStyle.startsWith("SCYTHE") || cfg.backStyle.startsWith("AXE")) {
+                      if (cfg.backStyle.startsWith("KATANAS")) { renderDetailedKatana(matrices, immediate, light, 36.0f, p); renderDetailedKatana(matrices, immediate, light, -36.0f, p); }
+                      else if (cfg.backStyle.startsWith("SCYTHE") || cfg.backStyle.startsWith("AXE")) {
                           matrices.push(); matrices.translate(0.0f, 0.32f, 0.16f); matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(-32.0f));
                           drawBox(matrices, immediate, light, -0.022f, -0.58f, -0.022f, 0.022f, 0.58f, 0.022f, p[0], p[1], p[2]);
                           drawBox(matrices, immediate, light, -0.02f, -0.60f, -0.018f, 0.32f, -0.50f, 0.018f, p[3], p[4], p[5]);
@@ -438,12 +419,15 @@ jobs:
                   int[] c0 = {p[0], p[1], p[2]}, c1 = {p[3], p[4], p[5]}, c2 = {p[6], p[7], p[8]};
                   boolean spikes = "THORN".equals(style) || "PREDATOR".equals(style) || "MECHA".equals(style) || "VOID".equals(style);
                   float dir = left ? -1.0f : 1.0f;
-                  matrices.push();
-                  matrices.translate(dir * 0.06f, 0.14f, 0.14f);
+                  matrices.push(); matrices.translate(dir * 0.06f, 0.14f, 0.14f);
                   matrices.multiply(RotationAxis.POSITIVE_Y.rotation(left ? flap : -flap));
                   matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(left ? 10.0f : -10.0f));
-
                   for (int b = 0; b < 6; b++) {
                       float t = b / 5.0f;
                       int r = (int) MathHelper.lerp(t, c0[0], c1[0]), g = (int) MathHelper.lerp(t, c0[1], c1[1]), bl = (int) MathHelper.lerp(t, c0[2], c1[2]);
-                      float xA = b * 0.075f, xB
+                      float xA = b * 0.075f, xB = xA + 0.085f, yOff = -b * 0.008f;
+                      drawBox(matrices, provider, light, left ? -xB : xA, -0.065f + yOff, -0.028f, left ? -xA : xB, 0.025f + yOff, 0.028f, r, g, bl);
+                  }
+                  for (int i = 0; i < 9; i++) {
+                      matrices.push(); matrices.translate(dir * (0.06f + i * 0.052f), -0.015f, 0.018f);
+                      matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(left ? (-18.0f + i * 7.5f) : (18.
