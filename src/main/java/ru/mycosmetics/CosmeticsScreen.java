@@ -1,12 +1,12 @@
 package ru.mycosmetics;
 
+import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.ingame.InventoryScreen;
 import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
-import net.minecraft.client.render.RenderLayers;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
@@ -206,9 +206,15 @@ public class CosmeticsScreen extends Screen {
         }
     }
 
+    private void drawRectBorder(DrawContext ctx, int x, int y, int w, int h, int color) {
+        ctx.fill(x, y, x + w, y + 1, color);
+        ctx.fill(x, y + h - 1, x + w, y + h, color);
+        ctx.fill(x, y, x + 1, y + h, color);
+        ctx.fill(x + w - 1, y, x + w, y + h, color);
+    }
+
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        // Авто-сканирование папок раз в 2 секунды, чтобы закинутые файлы появлялись сразу
         if (System.currentTimeMillis() - lastScanTime > 2000) {
             lastScanTime = System.currentTimeMillis();
         }
@@ -218,8 +224,8 @@ public class CosmeticsScreen extends Screen {
 
         // Тёмное окно библиотеки (как в MoreCosmetics)
         context.fill(winX, winY, winX + 308, winY + 198, 0xEE141519);
-        context.fill(winX, winY, winX + 32, winY + 198, 0xFF0E0F12); // левый сайдбар
-        context.drawBorder(winX, winY, 308, 198, 0xFF2E3138);
+        context.fill(winX, winY, winX + 32, winY + 198, 0xFF0E0F12);
+        drawRectBorder(context, winX, winY, 308, 198, 0xFF2E3138);
 
         // Иконка бренда слева сверху
         context.fill(winX + 6, winY + 6, winX + 26, winY + 26, 0xFF5865F2);
@@ -246,31 +252,26 @@ public class CosmeticsScreen extends Screen {
             boolean hovered = mouseX >= cx && mouseX <= cx + cardW && mouseY >= cy && mouseY <= cy + cardH;
             boolean selected = isSelected(item);
 
-            // Фон карточки и подсветка при наведении/выборе
             context.fill(cx, cy, cx + cardW, cy + cardH, hovered ? 0xFF262932 : 0xFF1C1E24);
-            if (selected) context.drawBorder(cx, cy, cardW, cardH, 0xFF00E676);
-            else if (hovered) context.drawBorder(cx, cy, cardW, cardH, 0xFF7289DA);
+            if (selected) drawRectBorder(context, cx, cy, cardW, cardH, 0xFF00E676);
+            else if (hovered) drawRectBorder(context, cx, cy, cardW, cardH, 0xFF7289DA);
 
-            // Превью текстуры внутри карточки
             int prevX = cx + 18;
             int prevY = cy + 4;
             int prevW = 48;
             int prevH = 26;
             if (item.previewTex != null) {
-                context.drawTexture(RenderLayers::getGuiTextured, item.previewTex, prevX, prevY, 0, 0, prevW, prevH, prevW, prevH);
+                context.drawTexture(RenderPipelines.GUI_TEXTURED, item.previewTex, prevX, prevY, 0, 0, prevW, prevH, prevW, prevH);
             } else {
-                // Цветной значок 3D-модели, если это объемный аксессуар (катаны, ушки, цепь, питомец)
                 context.fill(prevX + 12, prevY + 3, prevX + 36, prevY + 23, item.color);
-                context.drawBorder(prevX + 12, prevY + 3, 24, 20, 0x88FFFFFF);
+                drawRectBorder(context, prevX + 12, prevY + 3, 24, 20, 0x88FFFFFF);
             }
 
-            // Название и подпись снизу карточки (как в MoreCosmetics)
             String shortTitle = item.title.length() > 13 ? item.title.substring(0, 12) + ".." : item.title;
             context.drawCenteredTextWithShadow(this.textRenderer, Text.literal(shortTitle), cx + cardW / 2, cy + 32, selected ? 0x00E676 : 0xFFFFFF);
             context.drawCenteredTextWithShadow(this.textRenderer, Text.literal("§7" + item.subtitle), cx + cardW / 2, cy + 42, 0x888888);
         }
 
-        // Подпись снизу под окном (как "Textures provided by...")
         context.drawTextWithShadow(this.textRenderer, Text.literal("§7MyCosmetics Local Engine • Папка: config/mycosmetics"), winX + 2, winY + 202, 0x777777);
 
         // Правый блок с живым 3D-персонажем
@@ -279,7 +280,7 @@ public class CosmeticsScreen extends Screen {
         int pX2 = pX1 + 125;
         int pY2 = winY + 172;
         context.fill(pX1, pY1, pX2, pY2, 0x88141519);
-        context.drawBorder(pX1, pY1, 125, 172, 0xFF2E3138);
+        drawRectBorder(context, pX1, pY1, 125, 172, 0xFF2E3138);
 
         if (this.client != null && this.client.player != null) {
             InventoryScreen.drawEntity(context, pX1 + 10, pY1 + 10, pX2 - 10, pY2 - 10, 52, 0.0625f, mouseX, mouseY, this.client.player);
