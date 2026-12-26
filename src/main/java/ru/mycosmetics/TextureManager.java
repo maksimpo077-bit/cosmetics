@@ -1,106 +1,54 @@
 package ru.mycosmetics;
 
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.texture.NativeImage;
 import net.minecraft.client.texture.NativeImageBackedTexture;
 import net.minecraft.util.Identifier;
-import java.util.HashMap;
-import java.util.Map;
+import java.io.InputStream;
+import java.nio.file.*;
+import java.util.*;
 
-public final class TextureManager {
-    private static final Map<String, Identifier> BASE_CACHE = new HashMap<>();
-    private static final Map<String, Identifier> GLOW_CACHE = new HashMap<>();
+public class TextureManager {
+    public static final Path BASE_DIR = FabricLoader.getInstance().getConfigDir().resolve("mycosmetics");
+    private static final Map<String, Identifier> CACHE = new HashMap<>();
 
     public static void init() {
-        BASE_CACHE.clear();
-        GLOW_CACHE.clear();
+        try {
+            Files.createDirectories(BASE_DIR.resolve("wings"));
+            Files.createDirectories(BASE_DIR.resolve("capes"));
+            Files.createDirectories(BASE_DIR.resolve("shields"));
+        } catch (Exception ignored) {}
     }
 
-    public static Identifier getBaseTexture(CosmeticPalettes.ItemDef item) {
-        if (item == null) return null;
-        String key = item.slot().folder + "/" + item.id();
-        return BASE_CACHE.computeIfAbsent(key, k -> registerProcedural(item, false));
+    public static void reloadAll() {
+        CACHE.clear();
+        init();
     }
 
-    public static Identifier getGlowTexture(CosmeticPalettes.ItemDef item) {
-        if (item == null || !item.emissive()) return null;
-        String key = item.slot().folder + "/" + item.id() + "_glow";
-        return GLOW_CACHE.computeIfAbsent(key, k -> registerProcedural(item, true));
+    public static List<String> getFiles(String folder) {
+        List<String> list = new ArrayList<>();
+        try (DirectoryStream<Path> stream = Files.newDirectoryStream(BASE_DIR.resolve(folder), "*.png")) {
+            for (Path entry : stream) list.add(entry.getFileName().toString());
+        } catch (Exception ignored) {}
+        Collections.sort(list);
+        return list;
     }
 
-    private static Identifier registerProcedural(CosmeticPalettes.ItemDef item, boolean glowPass) {
-        int size = (item.slot() == CosmeticPalettes.Slot.WINGS) ? 1024 : 256;
-        NativeImage img = new NativeImage(NativeImage.Format.RGBA, size, size, false);
-
-        int c1 = item.primaryColor();
-        int c2 = item.secondaryColor();
-        int cg = item.glowColor();
-        int seed = item.id().hashCode();
-
-        for (int y = 0; y < size; y++) {
-            float v = (float) y / (size - 1);
-            for (int x = 0; x < size; x++) {
-                float u = (float) x / (size - 1);
-                int abgr = (item.slot() == CosmeticPalettes.Slot.WINGS)
-                    ? sampleWingPixel(u, v, c1, c2, cg, item.shapeVariant(), seed, glowPass)
-                    : sampleDetailPixel(u, v, c1, c2, cg, seed, glowPass);
-                img.setColor(x, y, abgr);
-            }
+    public static Identifier getTexture(String folder, String fileName) {
+        if (fileName == null || fileName.isEmpty()) return null;
+        String key = folder + "/" + fileName;
+        if (CACHE.containsKey(key)) return CACHE.get(key);
+        Path path = BASE_DIR.resolve(folder).resolve(fileName);
+        if (!Files.exists(path)) return null;
+        try (InputStream in = Files.newInputStream(path)) {
+            NativeImage img = NativeImage.read(in);
+            Identifier id = Identifier.of("mycosmetics", "custom_" + folder + "_" + fileName.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9_]", "_"));
+            MinecraftClient.getInstance().getTextureManager().registerTexture(id, new NativeImageBackedTexture(id::toString, img));
+            CACHE.put(key, id);
+            return id;
+        } catch (Exception e) {
+            return null;
         }
-
-        Identifier id = Identifier.of("mycosmetics", "dynamic/" + item.slot().folder + "/" + item.id() + (glowPass ? "_glow" : ""));
-        NativeImageBackedTexture tex = new NativeImageBackedTexture(() -> id.toString(), img);
-        MinecraftClient.getInstance().getTextureManager().registerTexture(id, tex);
-        return id;
-    }
-
-    private static int sampleWingPixel(float u, float v, int c1, int c2, int cg, int shape, int seed, boolean glow) {
-        float featherWave = (float) Math.sin((u * 22.0 + v * 8.0) + (seed & 7));
-        float rib = (float) Math.abs(Math.sin(v * 36.0 + u * 3.0));
-
-        if (glow) {
-            boolean vein = rib > 0.90f || (u > 0.72f && featherWave > 0.55f);
-            return vein ? toAbgr(cg, 235) : 0x00000000;
-        }
-
-        float mix = Math.min(1.0f, Math.max(0.0f, u * 0.6f + featherWave * 0.22f + (1.0f - rib) * 0.18f));
-        int rgb = lerpRgb(c1, c2, mix);
-        if (shape == 2 && ((int) (u * 32) % 8 == 0)) {
-            rgb = lerpRgb(rgb, cg, 0.75f);
-        } else if (rib > 0.92f) {
-            rgb = lerpRgb(rgb, 0xFFFFFF, 0.35f);
-        }
-        return toAbgr(rgb, 255);
-    }
-
-    private static int sampleDetailPixel(float u, float v, int c1, int c2, int cg, int seed, boolean glow) {
-        float grid = (float) Math.sin(u * 24.0 + (seed & 15)) * (float) Math.cos(v * 24.0);
-        float border = (u < 0.08f || u > 0.92f || v < 0.08f || v > 0.92f) ? 1.0f : 0.0f;
-        float rune = (float) Math.abs(Math.sin((u - 0.5f) * 20.0) * Math.cos((v - 0.5f) * 20.0));
-
-        if (glow) {
-            return (border > 0.5f || rune > 0.86f) ? toAbgr(cg, 215) : 0x00000000;
-        }
-
-        float t = Math.min(1.0f, Math.max(0.0f, v * 0.7f + grid * 0.15f + 0.15f));
-        int rgb = lerpRgb(c1, c2, t);
-        if (border > 0.5f) rgb = lerpRgb(rgb, cg, 0.65f);
-        return toAbgr(rgb, 255);
-    }
-
-    private static int lerpRgb(int a, int b, float t) {
-        int r1 = (a >> 16) & 0xFF, g1 = (a >> 8) & 0xFF, b1 = a & 0xFF;
-        int r2 = (b >> 16) & 0xFF, g2 = (b >> 8) & 0xFF, b2 = b & 0xFF;
-        int r = (int) (r1 + (r2 - r1) * t);
-        int g = (int) (g1 + (g2 - g1) * t);
-        int bl = (int) (b1 + (b2 - b1) * t);
-        return (r << 16) | (g << 8) | bl;
-    }
-
-    private static int toAbgr(int rgb, int alpha) {
-        int r = (rgb >> 16) & 0xFF;
-        int g = (rgb >> 8) & 0xFF;
-        int b = rgb & 0xFF;
-        return ((alpha & 0xFF) << 24) | (b << 16) | (g << 8) | r;
     }
 }
