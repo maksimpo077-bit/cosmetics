@@ -104,7 +104,7 @@ public class CosmeticsScreen extends Screen {
             int previewY = height / 2;
             float spin = (Util.getMeasuringTimeMs() % 12000L) / 12000f * 60f - 30f;
             InventoryScreen.drawEntity(ctx, width - 155, 38, width - 15, height - 44, 52, 0.0625f,
-                previewX + spin, previewY, mouseY, client.player);
+                previewX + spin, previewY, client.player);
         }
     }
 
