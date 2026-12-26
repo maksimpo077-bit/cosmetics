@@ -22,12 +22,10 @@ import net.minecraft.util.math.RotationAxis;
 
 public class CosmeticFeatureRenderer extends FeatureRenderer<PlayerEntityRenderState, PlayerEntityModel> {
     private static final ModelPart WINGS_ROOT = createWingsData().createModel();
-    private static final ModelPart LEFT_INNER = WINGS_ROOT.getChild("left_wing").getChild("left_inner");
-    private static final ModelPart LEFT_MID = LEFT_INNER.getChild("left_mid");
-    private static final ModelPart LEFT_OUTER = LEFT_MID.getChild("left_outer");
-    private static final ModelPart RIGHT_INNER = WINGS_ROOT.getChild("right_wing").getChild("right_inner");
-    private static final ModelPart RIGHT_MID = RIGHT_INNER.getChild("right_mid");
-    private static final ModelPart RIGHT_OUTER = RIGHT_MID.getChild("right_outer");
+    private static final ModelPart LEFT_WING = WINGS_ROOT.getChild("left_wing");
+    private static final ModelPart LEFT_TIP = LEFT_WING.getChild("left_tip");
+    private static final ModelPart RIGHT_WING = WINGS_ROOT.getChild("right_wing");
+    private static final ModelPart RIGHT_TIP = RIGHT_WING.getChild("right_tip");
 
     private static final ModelPart BACK_PACK = box(8, 10, 4);
     private static final ModelPart BACK_BLADE = box(2.5f, 20, 1.5f);
@@ -59,28 +57,26 @@ public class CosmeticFeatureRenderer extends FeatureRenderer<PlayerEntityRenderS
         ModelPartData root = data.getRoot();
         Dilation dil = new Dilation(0.01f);
 
-        // Шарниры у лопаток: тело игрока в модельных единицах ~[-4..4] по X, [0..12] по Y, [-2..2] по Z
-        ModelPartData lw = root.addChild("left_wing", ModelPartBuilder.create(), ModelTransform.of(1.6f, 3.6f, 2.2f, 0f, 0f, 0f));
-        ModelPartData li = lw.addChild("left_inner",
-            ModelPartBuilder.create().uv(0, 0).cuboid(0.0f, -2.5f, -0.8f, 12.0f, 10.0f, 1.6f, dil),
-            ModelTransform.NONE);
-        ModelPartData lm = li.addChild("left_mid",
-            ModelPartBuilder.create().uv(0, 256).cuboid(0.0f, -2.0f, -0.7f, 14.0f, 12.0f, 1.4f, dil),
-            ModelTransform.of(11.4f, -0.6f, 0.0f, 0f, 0f, 0f));
-        lm.addChild("left_outer",
-            ModelPartBuilder.create().uv(0, 512).cuboid(0.0f, -1.0f, -0.6f, 12.0f, 8.5f, 1.2f, dil),
-            ModelTransform.of(13.2f, -0.5f, 0.0f, 0f, 0f, 0f));
+        // Полное покрытие текстуры 1024x1024 через textureScale(1024, 1024)
+        ModelPartData lw = root.addChild("left_wing",
+            ModelPartBuilder.create()
+                .uv(0, 0).cuboid(0.0f, -4.0f, -0.6f, 14.0f, 10.0f, 1.2f, dil)
+                .uv(0, 340).cuboid(2.0f, 4.5f, -0.5f, 11.0f, 8.0f, 1.0f, dil),
+            ModelTransform.of(1.2f, 3.0f, 2.3f, 0f, 0f, 0f));
+        lw.addChild("left_tip",
+            ModelPartBuilder.create()
+                .uv(0, 680).cuboid(0.0f, -3.0f, -0.5f, 14.0f, 9.0f, 1.0f, dil),
+            ModelTransform.of(13.5f, -0.5f, 0.0f, 0f, 0f, 0f));
 
-        ModelPartData rw = root.addChild("right_wing", ModelPartBuilder.create(), ModelTransform.of(-1.6f, 3.6f, 2.2f, 0f, 0f, 0f));
-        ModelPartData ri = rw.addChild("right_inner",
-            ModelPartBuilder.create().uv(0, 0).mirrored().cuboid(-12.0f, -2.5f, -0.8f, 12.0f, 10.0f, 1.6f, dil),
-            ModelTransform.NONE);
-        ModelPartData rm = ri.addChild("right_mid",
-            ModelPartBuilder.create().uv(0, 256).mirrored().cuboid(-14.0f, -2.0f, -0.7f, 14.0f, 12.0f, 1.4f, dil),
-            ModelTransform.of(-11.4f, -0.6f, 0.0f, 0f, 0f, 0f));
-        rm.addChild("right_outer",
-            ModelPartBuilder.create().uv(0, 512).mirrored().cuboid(-12.0f, -1.0f, -0.6f, 12.0f, 8.5f, 1.2f, dil),
-            ModelTransform.of(-13.2f, -0.5f, 0.0f, 0f, 0f, 0f));
+        ModelPartData rw = root.addChild("right_wing",
+            ModelPartBuilder.create()
+                .uv(0, 0).mirrored().cuboid(-14.0f, -4.0f, -0.6f, 14.0f, 10.0f, 1.2f, dil)
+                .uv(0, 340).mirrored().cuboid(-13.0f, 4.5f, -0.5f, 11.0f, 8.0f, 1.0f, dil),
+            ModelTransform.of(-1.2f, 3.0f, 2.3f, 0f, 0f, 0f));
+        rw.addChild("right_tip",
+            ModelPartBuilder.create()
+                .uv(0, 680).mirrored().cuboid(-14.0f, -3.0f, -0.5f, 14.0f, 9.0f, 1.0f, dil),
+            ModelTransform.of(-13.5f, -0.5f, 0.0f, 0f, 0f, 0f));
 
         return TexturedModelData.of(data, 1024, 1024);
     }
@@ -109,7 +105,6 @@ public class CosmeticFeatureRenderer extends FeatureRenderer<PlayerEntityRenderS
             if (slot == CosmeticPalettes.Slot.HEAD) {
                 getContextModel().head.applyTransform(matrices);
             } else if (slot == CosmeticPalettes.Slot.PETS) {
-                // Питомец бежит за игроком по земле сзади/сбоку, не привязываясь к плечу
                 float followDist = 1.35f + Math.min(0.65f, moveSpeed * 0.7f);
                 float sideWave = MathHelper.sin(time * 0.14f) * 0.42f;
                 float hop = Math.abs(MathHelper.sin(time * (0.18f + moveSpeed * 0.55f))) * (0.12f + moveSpeed * 0.25f);
@@ -127,25 +122,22 @@ public class CosmeticFeatureRenderer extends FeatureRenderer<PlayerEntityRenderS
                                      RenderLayer baseLayer, RenderLayer glowLayer, int light, int overlay,
                                      float time, boolean gliding, float moveSpeed) {
         if (item.slot() == CosmeticPalettes.Slot.WINGS) {
-            float amp = gliding ? 0.68f : 0.26f + Math.min(0.25f, moveSpeed * 0.4f);
+            float amp = gliding ? 0.72f : 0.30f + Math.min(0.25f, moveSpeed * 0.4f);
             float freq = gliding ? 0.30f : 0.14f;
             float flap = MathHelper.sin(time * freq) * amp;
-            float waveMid = MathHelper.cos(time * freq - 0.55f) * 0.22f;
-            float waveOuter = MathHelper.cos(time * freq - 1.1f) * 0.30f;
+            float tipWave = MathHelper.cos(time * freq - 0.7f) * 0.26f;
 
-            LEFT_INNER.yaw = 0.38f + flap;
-            LEFT_INNER.roll = -0.14f - flap * 0.3f;
-            LEFT_MID.yaw = -0.32f + waveMid;
-            LEFT_OUTER.yaw = -0.22f + waveOuter;
+            LEFT_WING.yaw = 0.42f + flap;
+            LEFT_WING.roll = -0.15f - flap * 0.28f;
+            LEFT_TIP.yaw = -0.22f + tipWave;
 
-            RIGHT_INNER.yaw = -(0.38f + flap);
-            RIGHT_INNER.roll = 0.14f + flap * 0.3f;
-            RIGHT_MID.yaw = 0.32f - waveMid;
-            RIGHT_OUTER.yaw = 0.22f - waveOuter;
+            RIGHT_WING.yaw = -(0.42f + flap);
+            RIGHT_WING.roll = 0.15f + flap * 0.28f;
+            RIGHT_TIP.yaw = 0.22f - tipWave;
 
             m.push();
-            m.translate(0.0, 0.08, 0.06);
-            float s = 0.0625f * (item.shapeVariant() == 2 ? 0.96f : 1.05f);
+            m.translate(0.0, 0.04, 0.02);
+            float s = 0.0625f;
             m.scale(s, s, s);
             enqueuePart(WINGS_ROOT, m, queue, baseLayer, glowLayer, light, overlay);
             m.pop();
