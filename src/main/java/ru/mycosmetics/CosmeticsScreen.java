@@ -91,7 +91,7 @@ public class CosmeticsScreen extends Screen {
     public static Identifier getMenuIcon(String id, int tabIdx) {
         String key = tabIdx + "_" + id;
         if (MENU_ICONS.containsKey(key)) return MENU_ICONS.get(key);
-        int S = 256;
+        int S = 512;
         NativeImage img = new NativeImage(S, S, true);
         int[] p = CosmeticFeatureRenderer.getPalette(id);
         int c0 = (p[0] << 16) | (p[1] << 8) | p[2];
@@ -204,7 +204,7 @@ public class CosmeticsScreen extends Screen {
                 img.setColorArgb(x, y, col);
             }
         }
-        Identifier texId = Identifier.of("mycosmetics", "icon_hd256_" + key.toLowerCase(Locale.ROOT));
+        Identifier texId = Identifier.of("mycosmetics", "icon_hd512_" + key.toLowerCase(Locale.ROOT));
         MinecraftClient.getInstance().getTextureManager().registerTexture(texId, new NativeImageBackedTexture(texId::toString, img));
         MENU_ICONS.put(key, texId);
         return texId;
