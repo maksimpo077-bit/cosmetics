@@ -453,4 +453,4 @@ public class CosmeticFeatureRenderer extends FeatureRenderer<PlayerEntityRenderS
                 drawBox(matrices, immediate, 15728880, -0.04f, -0.025f, 0.10f, 0.04f, 0.025f, 0.16f, p[6], p[7], p[8]);
             } else if (cfg.waistStyle.startsWith("AURA_")) {
                 matrices.translate(0.0f, 0.65f, 0.0f); matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(state.age * 4.0f));
-                drawBox(matrices, immediate, 15728880, -0.45f, -0.02
+                drawBox(matrices, immediate, 15728880, -0.45
