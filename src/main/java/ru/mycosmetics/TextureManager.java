@@ -10,10 +10,7 @@ import java.io.File;
 import java.io.FileInputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 public class TextureManager {
     public static final Path BASE_DIR = FabricLoader.getInstance().getConfigDir().resolve("mycosmetics");
@@ -30,10 +27,12 @@ public class TextureManager {
     }
 
     public static List<String> getFiles(String category) {
+        initFolders();
         List<String> names = new ArrayList<>();
         File folder = BASE_DIR.resolve(category).toFile();
         File[] files = folder.listFiles((dir, name) -> name.toLowerCase().endsWith(".png"));
         if (files != null) {
+            Arrays.sort(files, Comparator.comparing(File::getName));
             for (File f : files) names.add(f.getName());
         }
         return names;
