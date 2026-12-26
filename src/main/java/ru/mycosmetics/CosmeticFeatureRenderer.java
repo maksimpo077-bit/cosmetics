@@ -131,4 +131,222 @@ public class CosmeticFeatureRenderer extends FeatureRenderer<PlayerEntityRenderS
             if ("CUSTOM".equals(cfg.wingStyle)) {
                 Identifier tex = TextureManager.getTexture("wings", cfg.selectedWingFile);
                 if (tex != null) { renderCustomWing(matrices, imm, tex, light, flap, true); renderCustomWing(matrices, imm, tex, light, flap, false); }
-            
+            } else { renderSculptedWing(matrices, imm, cfg.wingStyle, light, state.age, flap, true); renderSculptedWing(matrices, imm, cfg.wingStyle, light, state.age, flap, false); }
+        }
+
+        if (cfg.backStyle != null && !"NONE".equals(cfg.backStyle)) {
+            int[] p = getPalette(cfg.backStyle);
+            if (cfg.backStyle.startsWith("KATANAS")) { renderDetailedKatana(matrices, imm, light, 36.0f, p); renderDetailedKatana(matrices, imm, light, -36.0f, p); }
+            else if (cfg.backStyle.startsWith("SCYTHE") || cfg.backStyle.startsWith("AXE")) {
+                matrices.push(); matrices.translate(0.0f, 0.32f, 0.16f); matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(-32.0f));
+                box(matrices, imm, light, -0.022f,-0.58f,-0.022f, 0.022f,0.58f,0.022f, p[0],p[1],p[2]);
+                box(matrices, imm, light, -0.02f,-0.60f,-0.018f, 0.32f,-0.50f,0.018f, p[3],p[4],p[5]);
+                box(matrices, imm, 15728880, 0.05f,-0.50f,-0.012f, 0.44f,-0.45f,0.012f, p[6],p[7],p[8]);
+                matrices.pop();
+            } else if (cfg.backStyle.startsWith("GREATSWORD") || cfg.backStyle.startsWith("TRIDENT") || cfg.backStyle.startsWith("GUITAR")) {
+                matrices.push(); matrices.translate(0.0f, 0.32f, 0.16f); matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(25.0f));
+                box(matrices, imm, light, -0.045f,-0.48f,-0.015f, 0.045f,0.42f,0.015f, p[0],p[1],p[2]);
+                box(matrices, imm, 15728880, -0.02f,-0.46f,-0.018f, 0.02f,0.40f,0.018f, p[3],p[4],p[5]);
+                box(matrices, imm, light, -0.11f,-0.52f,-0.03f, 0.11f,-0.48f,0.03f, p[6],p[7],p[8]);
+                box(matrices, imm, light, -0.025f,-0.72f,-0.02f, 0.025f,-0.52f,0.02f, 35,30,28);
+                matrices.pop();
+            } else if (cfg.backStyle.startsWith("BACKPACK") || cfg.backStyle.startsWith("JETPACK") || cfg.backStyle.startsWith("QUIVER")) {
+                matrices.push(); matrices.translate(0.0f, 0.34f, 0.20f);
+                box(matrices, imm, light, -0.19f,-0.22f,-0.06f, 0.19f,0.22f,0.11f, p[0],p[1],p[2]);
+                box(matrices, imm, light, -0.20f,-0.24f,-0.07f, 0.20f,-0.11f,0.12f, p[3],p[4],p[5]);
+                box(matrices, imm, 15728880, -0.12f,-0.24f,0.115f, -0.08f,0.22f,0.135f, p[6],p[7],p[8]);
+                box(matrices, imm, 15728880, 0.08f,-0.24f,0.115f, 0.12f,0.22f,0.135f, p[6],p[7],p[8]);
+                matrices.pop();
+            } else if ("SHIELD".equals(cfg.backStyle)) {
+                Identifier tex = TextureManager.getTexture("shields", cfg.selectedBackFile);
+                if (tex == null) tex = CosmeticsScreen.getMenuIcon("ABYSS", 0);
+                matrices.push(); matrices.translate(0.0f, 0.38f, 0.16f); matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(15.0f));
+                box(matrices, imm, light, -0.30f,-0.36f,-0.015f, 0.30f,0.36f,0.005f, 60,65,75);
+                drawQuad(matrices, imm, tex, light, -0.28f,-0.34f, 0.28f,0.34f, 255,255,255,255);
+                matrices.pop();
+            } else if (cfg.backStyle.startsWith("CAPE")) {
+                Identifier tex = "CAPE_CUSTOM".equals(cfg.backStyle) ? TextureManager.getTexture("capes", cfg.selectedBackFile) : CosmeticsScreen.getMenuIcon(cfg.backStyle, 2);
+                if (tex == null) tex = CosmeticsScreen.getMenuIcon("CAPE_ABYSS", 2);
+                matrices.push(); matrices.translate(0.0f, 0.02f, 0.14f);
+                matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(Math.min(12.0f + MathHelper.sin(state.age * 0.15f) * 4.0f + limbDistance * 35.0f, 65.0f)));
+                drawQuad(matrices, imm, tex, light, -0.28f,0.0f, 0.28f,0.92f, 255,255,255,255);
+                matrices.pop();
+            }
+        }
+
+        if (cfg.neckStyle != null && !"NONE".equals(cfg.neckStyle)) {
+            int[] p = getPalette(cfg.neckStyle);
+            matrices.push(); this.getContextModel().body.applyTransform(matrices);
+            if (cfg.neckStyle.endsWith("CHAIN")) {
+                box(matrices, imm, light, -0.16f,0.00f,-0.14f, 0.16f,0.035f,0.14f, p[0],p[1],p[2]);
+                box(matrices, imm, light, -0.11f,0.035f,-0.145f, -0.07f,0.18f,-0.13f, p[3],p[4],p[5]);
+                box(matrices, imm, light, 0.07f,0.035f,-0.145f, 0.11f,0.18f,-0.13f, p[3],p[4],p[5]);
+                box(matrices, imm, light, -0.055f,0.18f,-0.155f, 0.055f,0.29f,-0.13f, p[0],p[1],p[2]);
+                box(matrices, imm, 15728880, -0.03f,0.205f,-0.165f, 0.03f,0.265f,-0.15f, p[6],p[7],p[8]);
+            } else if (cfg.neckStyle.startsWith("CHOKER")) {
+                box(matrices, imm, light, -0.18f,-0.02f,-0.15f, 0.18f,0.045f,0.15f, p[0],p[1],p[2]);
+                box(matrices, imm, 15728880, -0.025f,-0.005f,-0.185f, 0.025f,0.03f,-0.15f, p[3],p[4],p[5]);
+                box(matrices, imm, 15728880, -0.12f,-0.005f,-0.18f, -0.07f,0.03f,-0.15f, p[6],p[7],p[8]);
+                box(matrices, imm, 15728880, 0.07f,-0.005f,-0.18f, 0.12f,0.03f,-0.15f, p[6],p[7],p[8]);
+            } else {
+                box(matrices, imm, light, -0.27f,-0.03f,-0.17f, 0.27f,0.08f,0.17f, p[0],p[1],p[2]);
+                box(matrices, imm, light, 0.04f,0.08f,-0.18f, 0.17f,0.36f,-0.14f, p[3],p[4],p[5]);
+                box(matrices, imm, light, 0.04f,0.36f,-0.18f, 0.17f,0.41f,-0.14f, p[6],p[7],p[8]);
+            }
+            matrices.pop();
+        }
+
+        if (cfg.headStyle != null && !"NONE".equals(cfg.headStyle)) {
+            int[] p = getPalette(cfg.headStyle);
+            matrices.push(); this.getContextModel().head.applyTransform(matrices);
+            if (cfg.headStyle.startsWith("CAP_")) {
+                box(matrices, imm, light, -0.26f,-0.56f,-0.26f, 0.26f,-0.46f,0.26f, p[0],p[1],p[2]);
+                box(matrices, imm, light, -0.23f,-0.50f,-0.42f, 0.23f,-0.46f,-0.25f, p[1],p[1],p[2]);
+                box(matrices, imm, 15728880, -0.06f,-0.55f,-0.27f, 0.06f,-0.49f,-0.255f, p[6],p[7],p[8]);
+            } else if ("HAT_WITCH".equals(cfg.headStyle)) {
+                box(matrices, imm, light, -0.38f,-0.51f,-0.38f, 0.38f,-0.47f,0.38f, p[0],p[1],p[2]);
+                box(matrices, imm, light, -0.22f,-0.62f,-0.22f, 0.22f,-0.51f,0.22f, p[3],p[4],p[5]);
+                box(matrices, imm, light, -0.14f,-0.74f,-0.14f, 0.14f,-0.62f,0.14f, p[0],p[1],p[2]);
+                box(matrices, imm, 15728880, -0.23f,-0.54f,-0.23f, 0.23f,-0.51f,0.23f, p[6],p[7],p[8]);
+            } else if ("HAT_COWBOY".equals(cfg.headStyle) || "TOPHAT".equals(cfg.headStyle)) {
+                box(matrices, imm, light, -0.36f,-0.51f,-0.36f, 0.36f,-0.47f,0.36f, p[0],p[1],p[2]);
+                box(matrices, imm, light, -0.22f,-0.64f,-0.22f, 0.22f,-0.51f,0.22f, p[3],p[4],p[5]);
+                box(matrices, imm, light, -0.23f,-0.55f,-0.23f, 0.23f,-0.51f,0.23f, p[6],p[7],p[8]);
+            } else if ("SAMURAI_HELM".equals(cfg.headStyle)) {
+                box(matrices, imm, light, -0.28f,-0.57f,-0.28f, 0.28f,-0.45f,0.28f, p[0],p[1],p[2]);
+                box(matrices, imm, 15728880, -0.18f,-0.66f,-0.29f, -0.04f,-0.55f,-0.26f, p[6],p[7],p[8]);
+                box(matrices, imm, 15728880, 0.04f,-0.66f,-0.29f, 0.18f,-0.55f,-0.26f, p[6],p[7],p[8]);
+            } else if (cfg.headStyle.startsWith("HALO")) {
+                matrices.translate(0.0f, -0.62f + MathHelper.sin(state.age * 0.1f) * 0.03f, 0.0f);
+                matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(state.age * 2.5f));
+                box(matrices, imm, 15728880, -0.18f,-0.015f,-0.18f, 0.18f,0.015f,-0.14f, p[3],p[4],p[5]);
+                box(matrices, imm, 15728880, -0.18f,-0.015f,0.14f, 0.18f,0.015f,0.18f, p[3],p[4],p[5]);
+                box(matrices, imm, 15728880, -0.18f,-0.015f,-0.14f, -0.14f,0.015f,0.14f, p[0],p[1],p[2]);
+                box(matrices, imm, 15728880, 0.14f,-0.015f,-0.14f, 0.18f,0.015f,0.14f, p[0],p[1],p[2]);
+            } else if (cfg.headStyle.startsWith("CROWN")) {
+                box(matrices, imm, light, -0.26f,-0.55f,-0.26f, 0.26f,-0.49f,0.26f, p[0],p[1],p[2]);
+                box(matrices, imm, light, -0.26f,-0.63f,-0.26f, -0.16f,-0.55f,-0.18f, p[3],p[4],p[5]);
+                box(matrices, imm, light, -0.05f,-0.65f,-0.26f, 0.05f,-0.55f,-0.18f, p[3],p[4],p[5]);
+                box(matrices, imm, light, 0.16f,-0.63f,-0.26f, 0.26f,-0.55f,-0.18f, p[3],p[4],p[5]);
+                box(matrices, imm, 15728880, -0.03f,-0.54f,-0.275f, 0.03f,-0.50f,-0.255f, p[6],p[7],p[8]);
+            } else if (cfg.headStyle.startsWith("VISOR") || cfg.headStyle.equals("HEADPHONES") || cfg.headStyle.equals("AVIATORS") || cfg.headStyle.equals("NINJA_BAND")) {
+                box(matrices, imm, light, -0.27f,-0.34f,-0.285f, 0.27f,-0.19f,-0.245f, p[0],p[1],p[2]);
+                box(matrices, imm, 15728880, -0.24f,-0.31f,-0.295f, 0.24f,-0.22f,-0.275f, p[3],p[4],p[5]);
+            } else if (cfg.headStyle.startsWith("CAT_EARS")) {
+                box(matrices, imm, light, -0.26f,-0.51f,-0.03f, 0.26f,-0.48f,0.03f, 35,35,42);
+                box(matrices, imm, light, -0.24f,-0.62f,-0.04f, -0.08f,-0.50f,0.04f, p[0],p[1],p[2]);
+                box(matrices, imm, light, -0.20f,-0.60f,-0.048f, -0.12f,-0.51f,-0.035f, p[3],p[4],p[5]);
+                box(matrices, imm, light, 0.08f,-0.62f,-0.04f, 0.24f,-0.50f,0.04f, p[0],p[1],p[2]);
+                box(matrices, imm, light, 0.12f,-0.60f,-0.048f, 0.20f,-0.51f,-0.035f, p[3],p[4],p[5]);
+            } else {
+                box(matrices, imm, light, -0.25f,-0.56f,-0.07f, -0.15f,-0.49f,0.03f, p[0],p[1],p[2]);
+                box(matrices, imm, light, -0.28f,-0.64f,-0.09f, -0.19f,-0.56f,-0.01f, p[3],p[4],p[5]);
+                box(matrices, imm, 15728880, -0.26f,-0.71f,-0.11f, -0.20f,-0.64f,-0.05f, p[6],p[7],p[8]);
+                box(matrices, imm, light, 0.15f,-0.56f,-0.07f, 0.25f,-0.49f,0.03f, p[0],p[1],p[2]);
+                box(matrices, imm, light, 0.19f,-0.64f,-0.09f, 0.28f,-0.56f,-0.01f, p[3],p[4],p[5]);
+                box(matrices, imm, 15728880, 0.20f,-0.71f,-0.11f, 0.26f,-0.64f,-0.05f, p[6],p[7],p[8]);
+            }
+            matrices.pop();
+        }
+
+        if (cfg.waistStyle != null && !"NONE".equals(cfg.waistStyle)) {
+            int[] p = getPalette(cfg.waistStyle);
+            matrices.push(); this.getContextModel().body.applyTransform(matrices);
+            float wag = MathHelper.sin(state.age * 0.18f) * 14.0f;
+            if (cfg.waistStyle.contains("FOX") || cfg.waistStyle.contains("WOLF")) {
+                matrices.translate(0.0f, 0.65f, 0.14f); matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(32.0f));
+                float[] sizes = {0.08f, 0.11f, 0.12f, 0.09f};
+                for (int s = 0; s < 4; s++) {
+                    matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(wag * 0.45f));
+                    int r = s==3?p[6]:(int)MathHelper.lerp(s/3f,p[0],p[3]), g = s==3?p[7]:(int)MathHelper.lerp(s/3f,p[1],p[4]), b = s==3?p[8]:(int)MathHelper.lerp(s/3f,p[2],p[5]);
+                    box(matrices, imm, light, -sizes[s],-sizes[s],0.0f, sizes[s],sizes[s],0.16f, r,g,b);
+                    matrices.translate(0.0f, -0.02f, 0.15f);
+                }
+            } else if (cfg.waistStyle.contains("TAIL")) {
+                matrices.translate(0.0f, 0.66f, 0.14f); matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(22.0f));
+                for (int s = 0; s < 4; s++) {
+                    matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(wag * 0.55f));
+                    box(matrices, imm, light, -0.025f,-0.025f,0.0f, 0.025f,0.025f,0.14f, p[0],p[1],p[2]);
+                    matrices.translate(0.0f, -0.015f, 0.135f);
+                }
+                box(matrices, imm, 15728880, -0.07f,-0.035f,0.0f, 0.07f,0.035f,0.10f, p[3],p[4],p[5]);
+                box(matrices, imm, 15728880, -0.04f,-0.025f,0.10f, 0.04f,0.025f,0.16f, p[6],p[7],p[8]);
+            } else if (cfg.waistStyle.startsWith("AURA_")) {
+                matrices.translate(0.0f, 0.65f, 0.0f); matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(state.age * 4.0f));
+                box(matrices, imm, 15728880, -0.45f,-0.02f,-0.45f, 0.45f,0.02f,-0.41f, p[0],p[1],p[2]);
+                box(matrices, imm, 15728880, -0.45f,-0.02f,0.41f, 0.45f,0.02f,0.45f, p[0],p[1],p[2]);
+                box(matrices, imm, 15728880, -0.45f,-0.02f,-0.45f, -0.41f,0.02f,0.45f, p[3],p[4],p[5]);
+                box(matrices, imm, 15728880, 0.41f,-0.02f,-0.45f, 0.45f,0.02f,0.45f, p[3],p[4],p[5]);
+            } else {
+                matrices.translate(-0.28f, 0.68f, 0.0f); matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(18.0f));
+                box(matrices, imm, light, -0.03f,-0.03f,-0.45f, 0.03f,0.03f,0.55f, p[0],p[1],p[2]);
+                box(matrices, imm, light, -0.055f,-0.055f,-0.47f, 0.055f,0.055f,-0.44f, p[3],p[4],p[5]);
+                box(matrices, imm, 15728880, -0.024f,-0.024f,-0.68f, 0.024f,0.024f,-0.47f, p[6],p[7],p[8]);
+            }
+            matrices.pop();
+        }
+
+        if (cfg.petStyle != null && !"NONE".equals(cfg.petStyle)) renderDetailedPet(matrices, imm, cfg.petStyle, light, state.age, client.player.handSwinging, limbDistance);
+        imm.draw();
+    }
+
+    private void renderDetailedPet(MatrixStack matrices, VertexConsumerProvider pr, String style, int light, float age, boolean attacking, float walkSpeed) {
+        int[] p = getPalette(style);
+        matrices.push();
+        if (attacking) {
+            float orbit = age * 0.45f;
+            matrices.translate(MathHelper.sin(orbit) * 0.65f, 0.25f + MathHelper.sin(age * 0.5f) * 0.15f, -1.85f + MathHelper.cos(orbit) * 0.65f);
+            matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(age * 16.0f));
+        } else {
+            float bob = MathHelper.abs(MathHelper.sin(age * 0.25f)) * (0.04f + walkSpeed * 0.18f);
+            matrices.translate(0.58f + MathHelper.sin(age * 0.08f) * 0.08f, 0.85f - bob, 0.35f + MathHelper.cos(age * 0.08f) * 0.08f);
+            matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(MathHelper.sin(age * 0.12f) * 18.0f));
+        }
+        if ("MINION".equals(style)) {
+            box(matrices, pr, light, -0.11f,-0.22f,-0.09f, 0.11f,0.08f,0.09f, p[0],p[1],p[2]);
+            box(matrices, pr, light, -0.115f,0.04f,-0.095f, 0.115f,0.22f,0.095f, p[3],p[4],p[5]);
+            box(matrices, pr, light, -0.12f,-0.12f,-0.098f, 0.12f,-0.07f,0.098f, 25,25,30);
+            box(matrices, pr, 15728880, -0.055f,-0.14f,-0.115f, 0.055f,-0.04f,-0.09f, p[6],p[7],p[8]);
+            box(matrices, pr, 15728880, -0.035f,-0.12f,-0.12f, 0.035f,-0.06f,-0.11f, 255,255,255);
+        } else if ("AMONGUS".equals(style)) {
+            box(matrices, pr, light, -0.12f,-0.22f,-0.09f, 0.12f,0.14f,0.09f, p[0],p[1],p[2]);
+            box(matrices, pr, light, -0.09f,-0.14f,0.09f, 0.09f,0.10f,0.16f, p[6],p[7],p[8]);
+            box(matrices, pr, 15728880, -0.08f,-0.14f,-0.115f, 0.08f,-0.03f,-0.085f, p[3],p[4],p[5]);
+            float step = MathHelper.sin(age * 0.35f) * 0.06f;
+            box(matrices, pr, light, -0.10f,0.14f,-0.06f+step, -0.02f,0.24f,0.06f+step, p[0],p[1],p[2]);
+            box(matrices, pr, light, 0.02f,0.14f,-0.06f-step, 0.10f,0.24f,0.06f-step, p[0],p[1],p[2]);
+        } else if ("UFO".equals(style) || "CYBER_DRONE".equals(style)) {
+            matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(age * 6.0f));
+            box(matrices, pr, light, -0.16f,-0.03f,-0.16f, 0.16f,0.03f,0.16f, p[0],p[1],p[2]);
+            box(matrices, pr, 15728880, -0.08f,-0.09f,-0.08f, 0.08f,-0.03f,0.08f, p[3],p[4],p[5]);
+            box(matrices, pr, 15728880, -0.18f,-0.01f,-0.02f, 0.18f,0.01f,0.02f, p[6],p[7],p[8]);
+        } else if ("DRAGON".equals(style) || "PHOENIX_PET".equals(style) || "BAT_PET".equals(style) || "MINI_BEE".equals(style)) {
+            box(matrices, pr, light, -0.09f,-0.08f,-0.10f, 0.09f,0.08f,0.10f, p[0],p[1],p[2]);
+            float wf = MathHelper.sin(age * 0.55f) * 28.0f;
+            matrices.push(); matrices.translate(-0.09f,-0.02f,0.0f); matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(wf)); box(matrices, pr, 15728880, -0.16f,-0.02f,-0.04f, 0.0f,0.01f,0.05f, p[3],p[4],p[5]); matrices.pop();
+            matrices.push(); matrices.translate(0.09f,-0.02f,0.0f); matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(-wf)); box(matrices, pr, 15728880, 0.0f,-0.02f,-0.04f, 0.16f,0.01f,0.05f, p[3],p[4],p[5]); matrices.pop();
+        } else {
+            box(matrices, pr, light, -0.10f,-0.08f,-0.10f, 0.10f,0.10f,0.10f, p[0],p[1],p[2]);
+            box(matrices, pr, light, -0.09f,-0.15f,-0.03f, -0.04f,-0.08f,0.03f, p[3],p[4],p[5]);
+            box(matrices, pr, light, 0.04f,-0.15f,-0.03f, 0.09f,-0.08f,0.03f, p[3],p[4],p[5]);
+            box(matrices, pr, light, -0.04f,0.00f,0.10f, 0.04f,0.07f,0.22f, p[3],p[4],p[5]);
+            box(matrices, pr, 15728880, -0.07f,-0.04f,-0.11f, -0.03f,0.00f,-0.10f, p[6],p[7],p[8]);
+            box(matrices, pr, 15728880, 0.03f,-0.04f,-0.11f, 0.07f,0.00f,-0.10f, p[6],p[7],p[8]);
+        }
+        matrices.pop();
+    }
+
+    private void renderSculptedWing(MatrixStack matrices, VertexConsumerProvider pr, String style, int light, float age, float flap, boolean left) {
+        int[] p = getPalette(style); int[] c0 = {p[0],p[1],p[2]}, c1 = {p[3],p[4],p[5]}, c2 = {p[6],p[7],p[8]};
+        boolean spikes = "THORN".equals(style) || "PREDATOR".equals(style) || "MECHA".equals(style) || "VOID".equals(style);
+        float dir = left ? -1.0f : 1.0f;
+        matrices.push(); matrices.translate(dir * 0.06f, 0.14f, 0.14f);
+        matrices.multiply(RotationAxis.POSITIVE_Y.rotation(left ? flap : -flap));
+        matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(left ? 10.0f : -10.0f));
+        for (int b = 0; b < 6; b++) {
+            float t = b / 5.0f, xA = b * 0.075f, xB = xA + 0.085f, yOff = -b * 0.008f;
+            box(matrices, pr, light, left?-xB:xA, -0.065f+yOff, -0.028f, left?-xA:xB, 0.025f+yOff, 0.028f, (int)MathHelper.lerp(t,c0[0],c1[0]), (int)MathHelper.lerp(t,c0[1],c1[1]), (int)MathHelper.lerp(t,c0[2],c1[2]));
+        }
+        float[] lens = {1.02f,0.98f,0.93f,0.87f,0.80f,0.72f,0.64f,0.55f,0.46f,0.38f,0.30f}, angs = {-20,-11,-2,7,16,25,34,43,52,61,70};
+        for (int i = 0; i < 11; i++) {
+            matrices.push(); matrices.translate(dir * (0.46f - i * 0.041f
