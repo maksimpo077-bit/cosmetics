@@ -91,7 +91,7 @@ public class CosmeticsScreen extends Screen {
     public static Identifier getMenuIcon(String id, int tabIdx) {
         String key = tabIdx + "_" + id;
         if (MENU_ICONS.containsKey(key)) return MENU_ICONS.get(key);
-        int S = 128;
+        int S = 256;
         NativeImage img = new NativeImage(S, S, true);
         int[] p = CosmeticFeatureRenderer.getPalette(id);
         int c0 = (p[0] << 16) | (p[1] << 8) | p[2];
@@ -104,7 +104,7 @@ public class CosmeticsScreen extends Screen {
                 double v = (y + 0.5) / S;
                 int col = 0;
 
-                if (tabIdx == 0) { // Крылья
+                if (tabIdx == 0) {
                     double su = Math.abs(u - 0.5) * 2.0;
                     if (su > 0.08) {
                         double top = 0.16 + 0.14 * Math.pow(su - 0.35, 2) * 3.0;
@@ -116,7 +116,7 @@ public class CosmeticsScreen extends Screen {
                             col = argb(blend(0x000000, base, feather), 1.0);
                         }
                     }
-                } else if (tabIdx == 1) { // Спина (катаны, косы, рюкзаки)
+                } else if (tabIdx == 1) {
                     if (id.startsWith("BACKPACK") || id.startsWith("JETPACK") || id.startsWith("QUIVER")) {
                         if (inRect(u, v, 0.26, 0.18, 0.74, 0.84)) col = argb(blend(c0, c1, v), 1.0);
                         if (inRect(u, v, 0.24, 0.18, 0.76, 0.38)) col = argb(c1, 1.0);
@@ -136,14 +136,14 @@ public class CosmeticsScreen extends Screen {
                             if (v > 0.55) col = argb(c2, 1.0);
                         }
                     }
-                } else if (tabIdx == 2) { // Плащи
+                } else if (tabIdx == 2) {
                     if (inRect(u, v, 0.24, 0.10, 0.76, 0.90)) {
                         int base = blend(c0, c1, v);
                         if (u < 0.29 || u > 0.71 || v < 0.14 || v > 0.86) base = c2;
                         else if (Math.abs(u - 0.5) < 0.05 && v > 0.25 && v < 0.75) base = c2;
                         col = argb(base, 1.0);
                     }
-                } else if (tabIdx == 3) { // Голова
+                } else if (tabIdx == 3) {
                     if (id.startsWith("HALO")) {
                         double d = Math.hypot((u - 0.5) * 1.0, (v - 0.5) * 1.8);
                         if (d > 0.24 && d < 0.36) col = argb(blend(c0, c2, u), 1.0);
@@ -168,12 +168,12 @@ public class CosmeticsScreen extends Screen {
                         if (inRect(u, v, 0.26, 0.24, 0.74, 0.64)) col = argb(blend(c0, c1, v), 1.0);
                         if (inRect(u, v, 0.14, 0.60, 0.86, 0.72)) col = argb(c2, 1.0);
                     }
-                } else if (tabIdx == 4) { // Шея
+                } else if (tabIdx == 4) {
                     double d = Math.hypot(u - 0.5, v - 0.42);
                     if (d > 0.22 && d < 0.31) col = argb(blend(c0, c1, v), 1.0);
                     if (inRect(u, v, 0.41, 0.66, 0.59, 0.86)) col = argb(c1, 1.0);
                     if (inRect(u, v, 0.44, 0.70, 0.56, 0.82)) col = argb(c2, 1.0);
-                } else if (tabIdx == 5) { // Пояс (хвосты, катаны, ауры)
+                } else if (tabIdx == 5) {
                     if (id.startsWith("AURA")) {
                         double d = Math.hypot((u - 0.5) * 1.0, (v - 0.5) * 1.5);
                         if (d > 0.26 && d < 0.38) col = argb(blend(c0, c2, u), 1.0);
@@ -188,13 +188,13 @@ public class CosmeticsScreen extends Screen {
                             col = argb(u > 0.68 ? c2 : blend(c0, c1, u), 1.0);
                         }
                     }
-                } else if (tabIdx == 6) { // Питомцы
+                } else if (tabIdx == 6) {
                     if (inCircle(u, v, 0.50, 0.56, 0.27)) col = argb(blend(c0, c1, v), 1.0);
                     if (inCircle(u, v, 0.33, 0.33, 0.09) || inCircle(u, v, 0.67, 0.33, 0.09)) col = argb(c1, 1.0);
                     if (inCircle(u, v, 0.41, 0.52, 0.045) || inCircle(u, v, 0.59, 0.52, 0.045)) col = argb(0x14141E, 1.0);
                     if (inCircle(u, v, 0.40, 0.51, 0.018) || inCircle(u, v, 0.58, 0.51, 0.018)) col = argb(0xFFFFFF, 1.0);
                     if (inCircle(u, v, 0.50, 0.62, 0.035)) col = argb(c2, 1.0);
-                } else { // Эффекты
+                } else {
                     if (inCircle(u, v, 0.50, 0.50, 0.22)) col = argb(blend(c0, c2, v), 1.0);
                     if (inCircle(u, v, 0.26, 0.30, 0.08) || inCircle(u, v, 0.74, 0.34, 0.07)
                      || inCircle(u, v, 0.30, 0.72, 0.07) || inCircle(u, v, 0.72, 0.70, 0.08)) {
@@ -204,7 +204,7 @@ public class CosmeticsScreen extends Screen {
                 img.setColorArgb(x, y, col);
             }
         }
-        Identifier texId = Identifier.of("mycosmetics", "icon_hd_" + key.toLowerCase(Locale.ROOT));
+        Identifier texId = Identifier.of("mycosmetics", "icon_hd256_" + key.toLowerCase(Locale.ROOT));
         MinecraftClient.getInstance().getTextureManager().registerTexture(texId, new NativeImageBackedTexture(texId::toString, img));
         MENU_ICONS.put(key, texId);
         return texId;
@@ -297,116 +297,4 @@ public class CosmeticsScreen extends Screen {
         return switch (tab) {
             case 0 -> item.isCustomFile ? ("CUSTOM".equals(c.wingStyle) && item.id.equals(c.selectedWingFile)) : item.id.equals(c.wingStyle);
             case 1 -> item.isCustomFile ? ("SHIELD".equals(c.backStyle) && item.id.equals(c.selectedBackFile)) : item.id.equals(c.backStyle);
-            case 2 -> item.isCustomFile ? ("CAPE_CUSTOM".equals(c.backStyle) && item.id.equals(c.selectedBackFile)) : item.id.equals(c.backStyle);
-            case 3 -> item.id.equals(c.headStyle);
-            case 4 -> item.id.equals(c.neckStyle);
-            case 5 -> item.id.equals(c.waistStyle);
-            case 6 -> item.id.equals(c.petStyle);
-            case 7 -> item.id.equals(c.trailType);
-            default -> false;
-        };
-    }
-
-    private void selectCard(CardItem item) {
-        CosmeticConfig c = CosmeticConfig.INSTANCE;
-        switch (tab) {
-            case 0 -> { if (item.isCustomFile) { c.wingStyle = "CUSTOM"; c.selectedWingFile = item.id; } else c.wingStyle = item.id; }
-            case 1 -> { if (item.isCustomFile) { c.backStyle = "SHIELD"; c.selectedBackFile = item.id; } else c.backStyle = item.id; }
-            case 2 -> { if (item.isCustomFile) { c.backStyle = "CAPE_CUSTOM"; c.selectedBackFile = item.id; } else c.backStyle = item.id; }
-            case 3 -> c.headStyle = item.id;
-            case 4 -> c.neckStyle = item.id;
-            case 5 -> c.waistStyle = item.id;
-            case 6 -> c.petStyle = item.id;
-            case 7 -> c.trailType = item.id;
-        }
-        CosmeticConfig.save();
-    }
-
-    private void clearCurrentSlot() {
-        CosmeticConfig c = CosmeticConfig.INSTANCE;
-        switch (tab) {
-            case 0 -> c.wingStyle = "NONE";
-            case 1, 2 -> c.backStyle = "NONE";
-            case 3 -> c.headStyle = "NONE";
-            case 4 -> c.neckStyle = "NONE";
-            case 5 -> c.waistStyle = "NONE";
-            case 6 -> c.petStyle = "NONE";
-            case 7 -> c.trailType = "NONE";
-        }
-    }
-
-    private void drawRectBorder(DrawContext ctx, int x, int y, int w, int h, int color) {
-        ctx.fill(x, y, x + w, y + 1, color);
-        ctx.fill(x, y + h - 1, x + w, y + h, color);
-        ctx.fill(x, y, x + 1, y + h, color);
-        ctx.fill(x + w - 1, y, x + w, y + h, color);
-    }
-
-    @Override
-    public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        int winX = this.width / 2 - 220, winY = 26;
-        context.fill(winX, winY, winX + 306, winY + 198, 0xF0111217);
-        context.fill(winX, winY, winX + 32, winY + 198, 0xFF0A0B0F);
-        drawRectBorder(context, winX, winY, 306, 198, 0xFF2D303E);
-        context.fill(winX + 5, winY + 6, winX + 27, winY + 26, 0xFF7C3AED);
-        context.drawTextWithShadow(this.textRenderer, Text.literal("§lM"), winX + 13, winY + 12, 0xFFFFFFFF);
-
-        List<CardItem> cards = buildCardsForTab();
-        int gridX = winX + 38, gridY = winY + 28, cardW = 84, cardH = 52, gap = 5, startIdx = scrollRow * 3;
-
-        for (int i = 0; i < 9; i++) {
-            int idx = startIdx + i;
-            if (idx >= cards.size()) break;
-            CardItem item = cards.get(idx);
-            int cx = gridX + (i % 3) * (cardW + gap), cy = gridY + (i / 3) * (cardH + gap);
-            boolean hovered = mouseX >= cx && mouseX <= cx + cardW && mouseY >= cy && mouseY <= cy + cardH;
-            boolean selected = isSelected(item);
-            context.fill(cx, cy, cx + cardW, cy + cardH, selected ? 0xFF241B3A : (hovered ? 0xFF222530 : 0xFF171920));
-            drawRectBorder(context, cx, cy, cardW, cardH, selected ? 0xFFA855F7 : (hovered ? 0xFF6D28D9 : 0xFF282B38));
-
-            if (item.previewTex != null) {
-                context.drawTexture(RenderPipelines.GUI_TEXTURED, item.previewTex, cx + 26, cy + 3, 0, 0, 32, 32, 32, 32);
-            }
-
-            String shortTitle = item.title.length() > 13 ? item.title.substring(0, 12) + ".." : item.title;
-            int tw = this.textRenderer.getWidth(shortTitle);
-            context.drawTextWithShadow(this.textRenderer, Text.literal(shortTitle), cx + (cardW - tw) / 2, cy + 38, selected ? 0xFFE9D5FF : 0xFFFFFFFF);
-        }
-
-        int pX1 = winX + 312, pY1 = winY, pX2 = pX1 + 128, pY2 = winY + 172;
-        context.fill(pX1, pY1, pX2, pY2, 0xCC111217);
-        drawRectBorder(context, pX1, pY1, 128, 172, 0xFF2D303E);
-        if (this.client != null && this.client.player != null) {
-            float lookX = (tab == 0 || tab == 1 || tab == 2) ? (pX1 - 220) : mouseX;
-            InventoryScreen.drawEntity(context, pX1 + 10, pY1 + 10, pX2 - 10, pY2 - 10, 52, 0.0625f, lookX, mouseY, this.client.player);
-        }
-        super.render(context, mouseX, mouseY, delta);
-    }
-
-    @Override
-    public boolean mouseClicked(Click click, boolean doubled) {
-        if (click.button() == 0) {
-            int winX = this.width / 2 - 220, winY = 26, gridX = winX + 38, gridY = winY + 28, cardW = 84, cardH = 52, gap = 5, startIdx = scrollRow * 3;
-            List<CardItem> cards = buildCardsForTab();
-            for (int i = 0; i < 9; i++) {
-                int idx = startIdx + i;
-                if (idx >= cards.size()) break;
-                int cx = gridX + (i % 3) * (cardW + gap), cy = gridY + (i / 3) * (cardH + gap);
-                if (click.x() >= cx && click.x() <= cx + cardW && click.y() >= cy && click.y() <= cy + cardH) {
-                    selectCard(cards.get(idx));
-                    return true;
-                }
-            }
-        }
-        return super.mouseClicked(click, doubled);
-    }
-
-    @Override
-    public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
-        List<CardItem> cards = buildCardsForTab();
-        int maxRows = Math.max(0, (int) Math.ceil(cards.size() / 3.0) - 3);
-        if (verticalAmount < 0 && scrollRow < maxRows) scrollRow++;
-        else if (verticalAmount > 0 && scrollRow > 0) scrollRow--;
-        return true;
-    }
-}
+            case 2 -> item.isCustomFile ? ("CAPE_CUSTOM".equals(c.backStyle) && item.id.equals(c.selected
