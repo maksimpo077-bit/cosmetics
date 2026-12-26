@@ -2,39 +2,52 @@ package ru.mycosmetics;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
-import java.io.*;
+import net.fabricmc.loader.api.FabricLoader;
+import java.io.Reader;
+import java.io.Writer;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.EnumMap;
+import java.util.Map;
 
-public class CosmeticConfig {
+public final class CosmeticConfig {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
-    private static final File FILE = TextureManager.BASE_DIR.resolve("config.json").toFile();
+    private static final Path PATH = FabricLoader.getInstance().getConfigDir().resolve("mycosmetics.json");
 
-    public String wingStyle = "ANGEL";
-    public String selectedWingFile = "";
+    public static final class State {
+        public Map<CosmeticPalettes.Slot, String> equipped = new EnumMap<>(CosmeticPalettes.Slot.class);
+        public boolean animationsEnabled = true;
+    }
 
-    public String headStyle = "CAT_EARS_BLACK";
-    public String neckStyle = "GOLD_CHAIN";
-    public String backStyle = "KATANAS";
-    public String selectedBackFile = "";
+    private static State current = new State();
 
-    public String waistStyle = "FOX_TAIL";
-    public String petStyle = "DRAGON";
-    public String trailType = "HEART";
-
-    public static CosmeticConfig INSTANCE = new CosmeticConfig();
+    public static State get() {
+        return current;
+    }
 
     public static void load() {
-        if (!FILE.exists()) { save(); return; }
-        try (FileReader r = new FileReader(FILE)) {
-            CosmeticConfig loaded = GSON.fromJson(r, CosmeticConfig.class);
-            if (loaded != null) INSTANCE = loaded;
-        } catch (Exception e) { e.printStackTrace(); }
+        if (!Files.exists(PATH)) {
+            current.equipped.put(CosmeticPalettes.Slot.WINGS, "seraphim");
+            save();
+            return;
+        }
+        try (Reader r = Files.newBufferedReader(PATH)) {
+            State loaded = GSON.fromJson(r, State.class);
+            if (loaded != null) {
+                if (loaded.equipped == null) loaded.equipped = new EnumMap<>(CosmeticPalettes.Slot.class);
+                current = loaded;
+            }
+        } catch (Exception ignored) {
+        }
     }
 
     public static void save() {
         try {
-            TextureManager.initFolders();
-            try (FileWriter w = new FileWriter(FILE)) { GSON.toJson(INSTANCE, w); }
-        } catch (Exception e) { e.printStackTrace(); }
+            Files.createDirectories(PATH.getParent());
+            try (Writer w = Files.newBufferedWriter(PATH)) {
+                GSON.toJson(current, w);
+            }
+        } catch (Exception ignored) {
+        }
     }
 }
-
