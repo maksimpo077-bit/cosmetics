@@ -7,7 +7,7 @@ import net.minecraft.client.render.entity.PlayerEntityRenderer;
 public class MyCosmeticsClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
-        CosmeticCatalog.init();
+        CosmeticPalettes.init();
         CosmeticConfig.load();
         TextureManager.init();
 
