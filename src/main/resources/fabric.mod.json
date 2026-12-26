@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "mycosmetics",
+  "version": "${version}",
+  "name": "MyCosmetics",
+  "description": "Локальная кастомная косметика: крылья, плащи, щит на спину, нимб и частицы.",
+  "authors": ["Custom"],
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "ru.mycosmetics.MyCosmeticsClient"
+    ],
+    "modmenu": [
+      "ru.mycosmetics.ModMenuIntegration"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
