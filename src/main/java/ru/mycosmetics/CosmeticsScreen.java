@@ -20,8 +20,8 @@ public class CosmeticsScreen extends Screen {
     private int page = 0;
     private static final int PER_PAGE = 9;
     private static final int COLS = 3;
-    private static final int CARD_W = 104;
-    private static final int CARD_H = 52;
+    private static final int CARD_W = 96;
+    private static final int CARD_H = 46;
 
     private record CardEntry(int x, int y, int w, int h, CosmeticPalettes.ItemDef item) {}
     private final List<CardEntry> cards = new ArrayList<>();
@@ -35,18 +35,18 @@ public class CosmeticsScreen extends Screen {
     protected void init() {
         cards.clear();
 
-        int tabX = 16;
+        int tabX = 14;
         for (CosmeticPalettes.Slot slot : CosmeticPalettes.Slot.values()) {
             String title = (slot == activeSlot) ? "[" + slot.label + "]" : slot.label;
             addDrawableChild(ButtonWidget.builder(Text.literal(title), b -> {
                 activeSlot = slot;
                 page = 0;
                 clearAndInit();
-            }).dimensions(tabX, 12, 64, 20).build());
-            tabX += 67;
+            }).dimensions(tabX, 10, 58, 18).build());
+            tabX += 60;
         }
 
-        TextFieldWidget search = new TextFieldWidget(textRenderer, 16, 38, 170, 20, Text.literal("Поиск..."));
+        TextFieldWidget search = new TextFieldWidget(textRenderer, 14, 33, 154, 18, Text.literal("Поиск..."));
         search.setText(query);
         search.setChangedListener(s -> {
             query = s.toLowerCase();
@@ -59,7 +59,7 @@ public class CosmeticsScreen extends Screen {
             CosmeticConfig.get().equipped.remove(activeSlot);
             CosmeticConfig.save();
             clearAndInit();
-        }).dimensions(192, 38, 56, 20).build());
+        }).dimensions(173, 33, 50, 18).build());
 
         List<CosmeticPalettes.ItemDef> filtered = CosmeticPalettes.list(activeSlot).stream()
             .filter(it -> it.name().toLowerCase().contains(query) || it.id().toLowerCase().contains(query))
@@ -70,29 +70,29 @@ public class CosmeticsScreen extends Screen {
 
         addDrawableChild(ButtonWidget.builder(Text.literal("<"), b -> {
             if (page > 0) { page--; clearAndInit(); }
-        }).dimensions(254, 38, 22, 20).build());
+        }).dimensions(228, 33, 20, 18).build());
 
         addDrawableChild(ButtonWidget.builder(Text.literal(">"), b -> {
             if (page < maxPage) { page++; clearAndInit(); }
-        }).dimensions(280, 38, 22, 20).build());
+        }).dimensions(251, 33, 20, 18).build());
 
         int start = page * PER_PAGE;
         int end = Math.min(filtered.size(), start + PER_PAGE);
 
-        int gx = 16;
-        int gy = 66;
+        int gx = 14;
+        int gy = 57;
         for (int i = start; i < end; i++) {
             CosmeticPalettes.ItemDef item = filtered.get(i);
             cards.add(new CardEntry(gx, gy, CARD_W, CARD_H, item));
-            gx += CARD_W + 8;
+            gx += CARD_W + 6;
             if ((i - start + 1) % COLS == 0) {
-                gx = 16;
-                gy += CARD_H + 8;
+                gx = 14;
+                gy += CARD_H + 6;
             }
         }
 
         addDrawableChild(ButtonWidget.builder(Text.literal("Готово"), b -> close())
-            .dimensions(width - 140, height - 32, 120, 20).build());
+            .dimensions(width - 122, height - 26, 108, 18).build());
     }
 
     @Override
@@ -136,37 +136,37 @@ public class CosmeticsScreen extends Screen {
             ctx.fill(c.x, c.y, c.x + c.w, c.y + c.h, bg);
             drawRectBorder(ctx, c.x, c.y, c.w, c.h, border);
 
-            int iconW = c.w - 12;
-            int iconH = c.h - 8;
+            int iconW = c.w - 10;
+            int iconH = c.h - 6;
 
             Identifier baseTex = TextureManager.getBaseTexture(c.item);
             if (baseTex != null) {
-                ctx.drawTexture(RenderPipelines.GUI_TEXTURED, baseTex, c.x + 6, c.y + 4, 0f, 0f, iconW, iconH, iconW, iconH);
+                ctx.drawTexture(RenderPipelines.GUI_TEXTURED, baseTex, c.x + 5, c.y + 3, 0f, 0f, iconW, iconH, iconW, iconH);
             }
 
             Identifier glowTex = TextureManager.getGlowTexture(c.item);
             if (glowTex != null) {
-                ctx.drawTexture(RenderPipelines.GUI_TEXTURED, glowTex, c.x + 6, c.y + 4, 0f, 0f, iconW, iconH, iconW, iconH);
+                ctx.drawTexture(RenderPipelines.GUI_TEXTURED, glowTex, c.x + 5, c.y + 3, 0f, 0f, iconW, iconH, iconW, iconH);
             }
 
             if (equipped) {
-                ctx.fill(c.x + c.w - 14, c.y + 3, c.x + c.w - 3, c.y + 14, 0xFF38B000);
+                ctx.fill(c.x + c.w - 12, c.y + 3, c.x + c.w - 3, c.y + 12, 0xFF38B000);
             }
         }
 
-        ctx.drawTextWithShadow(textRenderer, activeSlot.label + " | " + (page + 1), 16, height - 26, 0xCCCCCC);
+        ctx.drawTextWithShadow(textRenderer, activeSlot.label + " | " + (page + 1), 14, height - 22, 0xCCCCCC);
 
         if (client != null && client.player != null) {
-            int previewX = width - 85;
+            int previewX = width - 74;
             int previewY = height / 2;
             float spin = (Util.getMeasuringTimeMs() % 12000L) / 12000f * 60f - 30f;
-            InventoryScreen.drawEntity(ctx, width - 155, 38, width - 15, height - 44, 52, 0.0625f,
+            InventoryScreen.drawEntity(ctx, width - 134, 34, width - 14, height - 36, 46, 0.0625f,
                 previewX + spin, previewY, client.player);
 
             if (activeItem != null) {
                 Identifier tex = TextureManager.getBaseTexture(activeItem);
                 if (tex != null) {
-                    ctx.drawTexture(RenderPipelines.GUI_TEXTURED, tex, width - 145, height - 76, 0f, 0f, 28, 28, 28, 28);
+                    ctx.drawTexture(RenderPipelines.GUI_TEXTURED, tex, width - 126, height - 64, 0f, 0f, 24, 24, 24, 24);
                 }
             }
         }
