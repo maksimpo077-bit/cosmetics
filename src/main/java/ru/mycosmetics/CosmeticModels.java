@@ -95,70 +95,107 @@ public class CosmeticModels {
         int[] p = CosmeticPalettes.get(style);
         Identifier tex = getHdTex(style);
         if (style.startsWith("CAP_")) {
-            hdBox(m, pr, tex, light, -0.265f, -0.55f, -0.265f, 0.265f, -0.46f, 0.265f, 255, 255, 255);
-            hdBox(m, pr, tex, light, -0.22f, -0.60f, -0.22f, 0.22f, -0.55f, 0.22f, 255, 255, 255);
-            hdBox(m, pr, tex, 15728880, -0.03f, -0.625f, -0.03f, 0.03f, -0.60f, 0.03f, p[6], p[7], p[8]);
-            hdBox(m, pr, tex, light, -0.23f, -0.495f, -0.44f, 0.23f, -0.465f, -0.25f, p[3], p[4], p[5]);
-            hdBox(m, pr, tex, 15728880, -0.065f, -0.56f, -0.276f, 0.065f, -0.50f, -0.26f, p[6], p[7], p[8]);
+            hdBox(m, pr, tex, light, -0.27f, -0.555f, -0.27f, 0.27f, -0.455f, 0.27f, 255, 255, 255);
+            hdBox(m, pr, tex, light, -0.24f, -0.605f, -0.24f, 0.24f, -0.555f, 0.24f, 255, 255, 255);
+            hdBox(m, pr, tex, light, -0.18f, -0.635f, -0.18f, 0.18f, -0.605f, 0.18f, p[3], p[4], p[5]);
+            hdBox(m, pr, tex, 15728880, -0.032f, -0.655f, -0.032f, 0.032f, -0.635f, 0.032f, p[6], p[7], p[8]);
+            hdBox(m, pr, tex, light, -0.24f, -0.495f, -0.45f, 0.24f, -0.468f, -0.26f, p[3], p[4], p[5]);
+            hdBox(m, pr, tex, light, -0.21f, -0.482f, -0.49f, 0.21f, -0.462f, -0.44f, p[0], p[1], p[2]);
+            hdBox(m, pr, tex, 15728880, -0.07f, -0.575f, -0.282f, 0.07f, -0.505f, -0.268f, p[6], p[7], p[8]);
+            hdBox(m, pr, tex, 15728880, -0.04f, -0.555f, -0.288f, 0.04f, -0.525f, -0.278f, 255, 255, 255);
         } else if ("HAT_WITCH".equals(style)) {
-            hdBox(m, pr, tex, light, -0.41f, -0.50f, -0.41f, 0.41f, -0.465f, 0.41f, 255, 255, 255);
-            hdBox(m, pr, tex, light, -0.23f, -0.61f, -0.23f, 0.23f, -0.50f, 0.23f, p[3], p[4], p[5]);
-            hdBox(m, pr, tex, 15728880, -0.24f, -0.54f, -0.24f, 0.24f, -0.50f, 0.24f, p[6], p[7], p[8]);
-            hdBox(m, pr, tex, light, -0.16f, -0.72f, -0.14f, 0.16f, -0.61f, 0.18f, 255, 255, 255);
-            hdBox(m, pr, tex, light, -0.09f, -0.83f, -0.04f, 0.09f, -0.72f, 0.14f, p[3], p[4], p[5]);
+            hdBox(m, pr, tex, light, -0.43f, -0.495f, -0.43f, 0.43f, -0.462f, 0.43f, 255, 255, 255);
+            hdBox(m, pr, tex, light, -0.37f, -0.515f, -0.37f, 0.37f, -0.495f, 0.37f, p[3], p[4], p[5]);
+            hdBox(m, pr, tex, light, -0.24f, -0.625f, -0.24f, 0.24f, -0.515f, 0.24f, 255, 255, 255);
+            hdBox(m, pr, tex, 15728880, -0.252f, -0.555f, -0.252f, 0.252f, -0.515f, 0.252f, p[6], p[7], p[8]);
+            hdBox(m, pr, tex, 15728880, -0.065f, -0.565f, -0.265f, 0.065f, -0.505f, -0.248f, 255, 225, 80);
+            hdBox(m, pr, tex, light, -0.17f, -0.745f, -0.14f, 0.17f, -0.625f, 0.19f, 255, 255, 255);
+            hdBox(m, pr, tex, light, -0.10f, -0.855f, -0.03f, 0.10f, -0.745f, 0.16f, p[3], p[4], p[5]);
+            hdBox(m, pr, tex, 15728880, -0.05f, -0.92f, 0.08f, 0.05f, -0.84f, 0.22f, p[6], p[7], p[8]);
         } else if ("HAT_COWBOY".equals(style)) {
-            hdBox(m, pr, tex, light, -0.38f, -0.50f, -0.38f, 0.38f, -0.465f, 0.38f, 255, 255, 255);
-            hdBox(m, pr, tex, light, -0.42f, -0.535f, -0.32f, -0.36f, -0.48f, 0.32f, 255, 255, 255);
-            hdBox(m, pr, tex, light, 0.36f, -0.535f, -0.32f, 0.42f, -0.48f, 0.32f, 255, 255, 255);
-            hdBox(m, pr, tex, light, -0.22f, -0.63f, -0.22f, 0.22f, -0.50f, 0.22f, p[3], p[4], p[5]);
-            hdBox(m, pr, tex, 15728880, -0.23f, -0.54f, -0.23f, 0.23f, -0.50f, 0.23f, p[6], p[7], p[8]);
+            hdBox(m, pr, tex, light, -0.39f, -0.495f, -0.39f, 0.39f, -0.462f, 0.39f, 255, 255, 255);
+            hdBox(m, pr, tex, light, -0.44f, -0.545f, -0.34f, -0.37f, -0.485f, 0.34f, p[3], p[4], p[5]);
+            hdBox(m, pr, tex, light, 0.37f, -0.545f, -0.34f, 0.44f, -0.485f, 0.34f, p[3], p[4], p[5]);
+            hdBox(m, pr, tex, light, -0.23f, -0.645f, -0.23f, 0.23f, -0.495f, 0.23f, 255, 255, 255);
+            hdBox(m, pr, tex, light, -0.23f, -0.665f, -0.23f, -0.06f, -0.645f, 0.23f, p[3], p[4], p[5]);
+            hdBox(m, pr, tex, light, 0.06f, -0.665f, -0.23f, 0.23f, -0.645f, 0.23f, p[3], p[4], p[5]);
+            hdBox(m, pr, tex, 15728880, -0.242f, -0.545f, -0.242f, 0.242f, -0.498f, 0.242f, p[6], p[7], p[8]);
+            hdBox(m, pr, tex, 15728880, -0.055f, -0.555f, -0.255f, 0.055f, -0.495f, -0.24f, 255, 215, 70);
         } else if ("TOPHAT".equals(style)) {
-            hdBox(m, pr, tex, light, -0.35f, -0.50f, -0.35f, 0.35f, -0.465f, 0.35f, 255, 255, 255);
-            hdBox(m, pr, tex, light, -0.22f, -0.73f, -0.22f, 0.22f, -0.50f, 0.22f, 255, 255, 255);
-            hdBox(m, pr, tex, 15728880, -0.23f, -0.55f, -0.23f, 0.23f, -0.50f, 0.23f, p[3], p[4], p[5]);
+            hdBox(m, pr, tex, light, -0.37f, -0.498f, -0.37f, 0.37f, -0.462f, 0.37f, 255, 255, 255);
+            hdBox(m, pr, tex, light, -0.22f, -0.76f, -0.22f, 0.22f, -0.498f, 0.22f, 255, 255, 255);
+            hdBox(m, pr, tex, light, -0.235f, -0.785f, -0.235f, 0.235f, -0.76f, 0.235f, p[3], p[4], p[5]);
+            hdBox(m, pr, tex, 15728880, -0.232f, -0.56f, -0.232f, 0.232f, -0.50f, 0.232f, p[6], p[7], p[8]);
+            hdBox(m, pr, tex, 15728880, -0.045f, -0.565f, -0.242f, 0.045f, -0.505f, -0.23f, 255, 220, 85);
         } else if ("SAMURAI_HELM".equals(style)) {
-            hdBox(m, pr, tex, light, -0.29f, -0.57f, -0.29f, 0.29f, -0.45f, 0.29f, 255, 255, 255);
-            hdBox(m, pr, tex, light, -0.31f, -0.47f, -0.10f, 0.31f, -0.32f, 0.31f, p[3], p[4], p[5]);
-            hdBox(m, pr, tex, 15728880, -0.22f, -0.69f, -0.30f, -0.05f, -0.55f, -0.27f, p[6], p[7], p[8]);
-            hdBox(m, pr, tex, 15728880, 0.05f, -0.69f, -0.30f, 0.22f, -0.55f, -0.27f, p[6], p[7], p[8]);
-            hdBox(m, pr, tex, 15728880, -0.04f, -0.63f, -0.31f, 0.04f, -0.52f, -0.27f, p[6], p[7], p[8]);
+            hdBox(m, pr, tex, light, -0.295f, -0.575f, -0.295f, 0.295f, -0.455f, 0.295f, 255, 255, 255);
+            hdBox(m, pr, tex, light, -0.25f, -0.625f, -0.25f, 0.25f, -0.575f, 0.25f, p[3], p[4], p[5]);
+            hdBox(m, pr, tex, light, -0.32f, -0.47f, -0.08f, 0.32f, -0.37f, 0.32f, p[3], p[4], p[5]);
+            hdBox(m, pr, tex, light, -0.335f, -0.37f, -0.04f, 0.335f, -0.28f, 0.335f, 255, 255, 255);
+            hdBox(m, pr, tex, 15728880, -0.24f, -0.72f, -0.31f, -0.06f, -0.55f, -0.28f, p[6], p[7], p[8]);
+            hdBox(m, pr, tex, 15728880, -0.29f, -0.81f, -0.315f, -0.18f, -0.71f, -0.285f, p[6], p[7], p[8]);
+            hdBox(m, pr, tex, 15728880, 0.06f, -0.72f, -0.31f, 0.24f, -0.55f, -0.28f, p[6], p[7], p[8]);
+            hdBox(m, pr, tex, 15728880, 0.18f, -0.81f, -0.315f, 0.29f, -0.71f, -0.285f, p[6], p[7], p[8]);
+            hdBox(m, pr, tex, 15728880, -0.045f, -0.66f, -0.32f, 0.045f, -0.51f, -0.28f, p[6], p[7], p[8]);
         } else if ("AVIATORS".equals(style)) {
-            hdBox(m, pr, tex, light, -0.26f, -0.33f, -0.275f, 0.26f, -0.30f, -0.255f, 255, 255, 255);
-            hdBox(m, pr, tex, 15728880, -0.23f, -0.31f, -0.285f, -0.04f, -0.21f, -0.265f, p[3], p[4], p[5]);
-            hdBox(m, pr, tex, 15728880, 0.04f, -0.31f, -0.285f, 0.23f, -0.21f, -0.265f, p[3], p[4], p[5]);
+            hdBox(m, pr, tex, 15728880, -0.27f, -0.335f, -0.28f, 0.27f, -0.31f, -0.26f, p[6], p[7], p[8]);
+            hdBox(m, pr, tex, light, -0.27f, -0.33f, -0.26f, -0.255f, -0.305f, 0.12f, p[6], p[7], p[8]);
+            hdBox(m, pr, tex, light, 0.255f, -0.33f, -0.26f, 0.27f, -0.305f, 0.12f, p[6], p[7], p[8]);
+            hdBox(m, pr, tex, 15728880, -0.235f, -0.315f, -0.29f, -0.035f, -0.205f, -0.27f, p[3], p[4], p[5]);
+            hdBox(m, pr, tex, 15728880, 0.035f, -0.315f, -0.29f, 0.235f, -0.205f, -0.27f, p[3], p[4], p[5]);
         } else if ("NINJA_BAND".equals(style)) {
-            hdBox(m, pr, tex, light, -0.27f, -0.42f, -0.27f, 0.27f, -0.34f, 0.27f, 255, 255, 255);
-            hdBox(m, pr, tex, 15728880, -0.14f, -0.41f, -0.28f, 0.14f, -0.35f, -0.265f, p[3], p[4], p[5]);
-            hdBox(m, pr, tex, light, -0.06f, -0.39f, 0.27f, 0.06f, -0.16f, 0.32f, p[6], p[7], p[8]);
+            hdBox(m, pr, tex, light, -0.275f, -0.43f, -0.275f, 0.275f, -0.345f, 0.275f, 255, 255, 255);
+            hdBox(m, pr, tex, 15728880, -0.15f, -0.42f, -0.288f, 0.15f, -0.355f, -0.272f, p[3], p[4], p[5]);
+            hdBox(m, pr, tex, light, -0.07f, -0.40f, 0.275f, -0.01f, -0.14f, 0.34f, p[6], p[7], p[8]);
+            hdBox(m, pr, tex, light, 0.01f, -0.40f, 0.275f, 0.07f, -0.18f, 0.36f, p[6], p[7], p[8]);
         } else if (style.startsWith("HALO")) {
-            m.push(); m.translate(0.0f, -0.62f, 0.0f); m.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(age * 2.5f));
-            hdBox(m, pr, tex, 15728880, -0.19f, -0.016f, -0.19f, 0.19f, 0.016f, -0.14f, p[3], p[4], p[5]);
-            hdBox(m, pr, tex, 15728880, -0.19f, -0.016f, 0.14f, 0.19f, 0.016f, 0.19f, p[3], p[4], p[5]);
-            hdBox(m, pr, tex, 15728880, -0.19f, -0.016f, -0.14f, -0.14f, 0.016f, 0.14f, 255, 255, 255);
-            hdBox(m, pr, tex, 15728880, 0.14f, -0.016f, -0.14f, 0.19f, 0.016f, 0.14f, 255, 255, 255);
+            m.push(); m.translate(0.0f, -0.64f, 0.0f); m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(age * 3.0f));
+            hdBox(m, pr, tex, 15728880, -0.20f, -0.018f, -0.20f, 0.20f, 0.018f, -0.15f, p[3], p[4], p[5]);
+            hdBox(m, pr, tex, 15728880, -0.20f, -0.018f, 0.15f, 0.20f, 0.018f, 0.20f, p[3], p[4], p[5]);
+            hdBox(m, pr, tex, 15728880, -0.20f, -0.018f, -0.15f, -0.15f, 0.018f, 0.15f, 255, 255, 255);
+            hdBox(m, pr, tex, 15728880, 0.15f, -0.018f, -0.15f, 0.20f, 0.018f, 0.15f, 255, 255, 255);
             m.pop();
         } else if (style.startsWith("CROWN")) {
-            hdBox(m, pr, tex, light, -0.26f, -0.55f, -0.26f, 0.26f, -0.49f, 0.26f, 255, 255, 255);
-            hdBox(m, pr, tex, light, -0.26f, -0.64f, -0.26f, -0.16f, -0.55f, -0.18f, p[3], p[4], p[5]);
-            hdBox(m, pr, tex, light, -0.05f, -0.66f, -0.26f, 0.05f, -0.55f, -0.18f, p[3], p[4], p[5]);
-            hdBox(m, pr, tex, light, 0.16f, -0.64f, -0.26f, 0.26f, -0.55f, -0.18f, p[3], p[4], p[5]);
-            hdBox(m, pr, tex, 15728880, -0.03f, -0.54f, -0.275f, 0.03f, -0.50f, -0.255f, p[6], p[7], p[8]);
-        } else if (style.startsWith("VISOR") || "HEADPHONES".equals(style)) {
-            hdBox(m, pr, tex, light, -0.27f, -0.34f, -0.285f, 0.27f, -0.19f, -0.245f, 255, 255, 255);
-            hdBox(m, pr, tex, 15728880, -0.24f, -0.31f, -0.295f, 0.24f, -0.22f, -0.275f, p[3], p[4], p[5]);
+            hdBox(m, pr, tex, light, -0.265f, -0.555f, -0.265f, 0.265f, -0.485f, 0.265f, 255, 255, 255);
+            hdBox(m, pr, tex, light, -0.22f, -0.575f, -0.22f, 0.22f, -0.545f, 0.22f, 155, 25, 45);
+            for (float sx : new float[]{-0.265f, -0.055f, 0.155f}) {
+                hdBox(m, pr, tex, 15728880, sx, -0.655f, -0.265f, sx + 0.11f, -0.555f, -0.19f, p[3], p[4], p[5]);
+                hdBox(m, pr, tex, 15728880, sx, -0.655f, 0.19f, sx + 0.11f, -0.555f, 0.265f, p[3], p[4], p[5]);
+            }
+            hdBox(m, pr, tex, 15728880, -0.265f, -0.655f, -0.055f, -0.19f, -0.555f, 0.055f, p[3], p[4], p[5]);
+            hdBox(m, pr, tex, 15728880, 0.19f, -0.655f, -0.055f, 0.265f, -0.555f, 0.055f, p[3], p[4], p[5]);
+            hdBox(m, pr, tex, 15728880, -0.035f, -0.545f, -0.28f, 0.035f, -0.495f, -0.26f, p[6], p[7], p[8]);
+            hdBox(m, pr, tex, 15728880, -0.19f, -0.535f, -0.278f, -0.14f, -0.505f, -0.26f, 55, 210, 255);
+            hdBox(m, pr, tex, 15728880, 0.14f, -0.535f, -0.278f, 0.19f, -0.505f, -0.26f, 55, 210, 255);
+        } else if ("HEADPHONES".equals(style)) {
+            hdBox(m, pr, tex, light, -0.285f, -0.53f, -0.04f, 0.285f, -0.495f, 0.04f, 255, 255, 255);
+            hdBox(m, pr, tex, light, -0.295f, -0.51f, -0.035f, -0.265f, -0.24f, 0.035f, 255, 255, 255);
+            hdBox(m, pr, tex, light, 0.265f, -0.51f, -0.035f, 0.295f, -0.24f, 0.035f, 255, 255, 255);
+            hdBox(m, pr, tex, light, -0.335f, -0.35f, -0.09f, -0.265f, -0.18f, 0.09f, p[3], p[4], p[5]);
+            hdBox(m, pr, tex, light, 0.265f, -0.35f, -0.09f, 0.335f, -0.18f, 0.09f, p[3], p[4], p[5]);
+            hdBox(m, pr, tex, 15728880, -0.345f, -0.32f, -0.06f, -0.33f, -0.21f, 0.06f, p[6], p[7], p[8]);
+            hdBox(m, pr, tex, 15728880, 0.33f, -0.32f, -0.06f, 0.345f, -0.21f, 0.06f, p[6], p[7], p[8]);
+        } else if (style.startsWith("VISOR")) {
+            hdBox(m, pr, tex, light, -0.28f, -0.35f, -0.29f, 0.28f, -0.18f, -0.24f, 255, 255, 255);
+            hdBox(m, pr, tex, 15728880, -0.25f, -0.32f, -0.302f, 0.25f, -0.21f, -0.28f, p[3], p[4], p[5]);
+            hdBox(m, pr, tex, light, -0.285f, -0.31f, -0.25f, -0.265f, -0.23f, 0.14f, p[6], p[7], p[8]);
+            hdBox(m, pr, tex, light, 0.265f, -0.31f, -0.25f, 0.285f, -0.23f, 0.14f, p[6], p[7], p[8]);
         } else if (style.startsWith("CAT_EARS")) {
-            hdBox(m, pr, tex, light, -0.26f, -0.51f, -0.03f, 0.26f, -0.48f, 0.03f, 35, 35, 42);
-            hdBox(m, pr, tex, light, -0.24f, -0.62f, -0.04f, -0.08f, -0.50f, 0.04f, 255, 255, 255);
-            hdBox(m, pr, tex, light, -0.20f, -0.60f, -0.048f, -0.12f, -0.51f, -0.035f, p[3], p[4], p[5]);
-            hdBox(m, pr, tex, light, 0.08f, -0.62f, -0.04f, 0.24f, -0.50f, 0.04f, 255, 255, 255);
-            hdBox(m, pr, tex, light, 0.12f, -0.60f, -0.048f, 0.20f, -0.51f, -0.035f, p[3], p[4], p[5]);
+            hdBox(m, pr, tex, light, -0.265f, -0.515f, -0.035f, 0.265f, -0.48f, 0.035f, 35, 35, 42);
+            for (int side : new int[]{-1, 1}) {
+                float x0 = side < 0 ? -0.25f : 0.07f;
+                hdBox(m, pr, tex, light, x0, -0.58f, -0.045f, x0 + 0.18f, -0.50f, 0.045f, 255, 255, 255);
+                hdBox(m, pr, tex, light, x0 + 0.03f, -0.64f, -0.035f, x0 + 0.15f, -0.58f, 0.035f, 255, 255, 255);
+                hdBox(m, pr, tex, light, x0 + 0.06f, -0.69f, -0.025f, x0 + 0.12f, -0.64f, 0.025f, p[6], p[7], p[8]);
+                hdBox(m, pr, tex, 15728880, x0 + 0.04f, -0.61f, -0.052f, x0 + 0.14f, -0.51f, -0.04f, p[3], p[4], p[5]);
+            }
         } else {
             hdBox(m, pr, tex, light, -0.25f, -0.56f, -0.07f, -0.15f, -0.49f, 0.03f, 255, 255, 255);
-            hdBox(m, pr, tex, light, -0.28f, -0.64f, -0.09f, -0.19f, -0.56f, -0.01f, p[3], p[4], p[5]);
-            hdBox(m, pr, tex, 15728880, -0.26f, -0.71f, -0.11f, -0.20f, -0.64f, -0.05f, p[6], p[7], p[8]);
+            hdBox(m, pr, tex, light, -0.29f, -0.65f, -0.10f, -0.19f, -0.56f, -0.01f, p[3], p[4], p[5]);
+            hdBox(m, pr, tex, 15728880, -0.26f, -0.74f, -0.13f, -0.19f, -0.65f, -0.05f, p[6], p[7], p[8]);
             hdBox(m, pr, tex, light, 0.15f, -0.56f, -0.07f, 0.25f, -0.49f, 0.03f, 255, 255, 255);
-            hdBox(m, pr, tex, light, 0.19f, -0.64f, -0.09f, 0.28f, -0.56f, -0.01f, p[3], p[4], p[5]);
-            hdBox(m, pr, tex, 15728880, 0.20f, -0.71f, -0.11f, 0.26f, -0.64f, -0.05f, p[6], p[7], p[8]);
+            hdBox(m, pr, tex, light, 0.19f, -0.65f, -0.10f, 0.29f, -0.56f, -0.01f, p[3], p[4], p[5]);
+            hdBox(m, pr, tex, 15728880, 0.19f, -0.74f, -0.13f, 0.26f, -0.65f, -0.05f, p[6], p[7], p[8]);
         }
     }
 
