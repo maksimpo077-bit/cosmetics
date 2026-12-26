@@ -1,21 +1,19 @@
 {
   "schemaVersion": 1,
   "id": "mycosmetics",
-  "version": "1.0.0",
-  "name": "My Cosmetics",
-  "description": "Детализированная 3D-косметика с анимацией через Mod Menu",
+  "version": "${version}",
+  "name": "MyCosmetics",
+  "description": "3D Cosmetics & Wardrobe Mod",
+  "authors": ["User"],
   "environment": "client",
   "entrypoints": {
-    "client": [
-      "ru.mycosmetics.MyCosmeticsClient"
-    ],
-    "modmenu": [
-      "ru.mycosmetics.ModMenuIntegration"
-    ]
+    "client": ["ru.mycosmetics.MyCosmeticsClient"],
+    "modmenu": ["ru.mycosmetics.ModMenuIntegration"]
   },
   "depends": {
     "fabricloader": ">=0.16.0",
-    "fabric-api": "*",
-    "modmenu": "*"
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
   }
 }
