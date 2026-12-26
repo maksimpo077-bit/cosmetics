@@ -16,7 +16,7 @@ jobs:
               repositories {
                   maven {
                       name = 'Fabric'
-                      url = 'https://maven.fabricmc.net/'
+                      url = 'https://fabricmc.net'
                   }
                   mavenCentral()
                   gradlePluginPortal()
@@ -46,7 +46,7 @@ jobs:
               mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
               modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
               modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
-              modCompileOnly "com.terraformersmc:modmenu:17.1.0-beta.2"
+              modCompileOnly "com.terraformersmc:modmenu:17.1.0-beta.1"
           }
 
           processResources {
