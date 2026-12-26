@@ -86,9 +86,12 @@ public class CosmeticsScreen extends Screen {
                     double edge = Math.min(w - Math.abs(u-0.5), Math.min(v-0.12, 0.88-v));
                     if (edge > -aa) col = argb(edge < 0.010 ? c2 : blend(c0, c1, v), (edge+aa)/(2*aa));
                 } else if (tabIdx == 3) {
-                    double edge = id.startsWith("HALO") ? 0.12 - Math.abs(Math.hypot((u-0.5)*1.0, (v-0.5)*2.1) - 0.62)
-                        : id.startsWith("VISOR") ? Math.min(Math.min(u-0.15,0.85-u), Math.min(v-0.36,0.64-v))
-                        : Math.max(Math.min(Math.min(u-0.18,0.42-u),Math.min(v-0.22,0.76-v)), Math.min(Math.min(u-0.58,0.82-u),Math.min(v-0.22,0.76-v)));
+                    double edge;
+                    if (id.startsWith("CAP_")) edge = Math.max(Math.min(Math.min(u-0.24,0.74-u),Math.min(v-0.26,0.58-v)), Math.min(Math.min(u-0.24,0.86-u),Math.min(v-0.52,0.62-v)));
+                    else if (id.startsWith("HAT_") || id.equals("TOPHAT") || id.equals("SAMURAI_HELM")) edge = Math.max(Math.min(Math.min(u-0.16,0.84-u),Math.min(v-0.56,0.66-v)), Math.min(Math.min(u-0.28,0.72-u),Math.min(v-0.22,0.58-v)));
+                    else if (id.startsWith("HALO")) edge = 0.12 - Math.abs(Math.hypot((u-0.5)*1.0, (v-0.5)*2.1) - 0.62);
+                    else if (id.startsWith("VISOR") || id.equals("AVIATORS") || id.equals("NINJA_BAND")) edge = Math.min(Math.min(u-0.15,0.85-u), Math.min(v-0.36,0.64-v));
+                    else edge = Math.max(Math.min(Math.min(u-0.18,0.42-u),Math.min(v-0.22,0.76-v)), Math.min(Math.min(u-0.58,0.82-u),Math.min(v-0.22,0.76-v)));
                     if (edge > -aa) col = argb(edge < 0.008 ? c2 : blend(c1, c0, v), (edge+aa)/(2*aa));
                 } else if (tabIdx == 4) {
                     double eR = Math.min(0.055-Math.abs(Math.hypot(u-0.5,v-0.42)-0.26), 0.65-v);
@@ -132,7 +135,7 @@ public class CosmeticsScreen extends Screen {
                 img.setColorArgb(x, y, col);
             }
         }
-        Identifier texId = Identifier.of("mycosmetics", "menu_uhd_" + id.toLowerCase());
+        Identifier texId = Identifier.of("mycosmetics", "menu_v4_" + id.toLowerCase());
         MinecraftClient.getInstance().getTextureManager().registerTexture(texId, new NativeImageBackedTexture(texId::toString, img));
         MENU_ICONS.put(id, texId); return texId;
     }
@@ -174,11 +177,12 @@ public class CosmeticsScreen extends Screen {
                 for (String f : TextureManager.getFiles("capes")) list.add(new CardItem(f, f.replace(".png", ""), "Плащ PNG", TextureManager.getTexture("capes", f), true));
             }
             case 3 -> addAll(list, "Голова", new String[][]{
-                {"CAT_EARS_BLACK","Чёрные ушки"},{"CAT_EARS_WHITE","Белые ушки"},{"CAT_EARS_FOX","Лисьи ушки"},{"CAT_EARS_PURPLE","Неон-ушки"},
-                {"HORNS","Рожки демона"},{"HORNS_GOLD","Золотые рога"},{"HORNS_ICE","Ледяные рога"},{"HORNS_VOID","Рога Бездны"},
-                {"HALO","Золотой нимб"},{"HALO_VOID","Нимб Бездны"},{"HALO_CRIMSON","Алый нимб"},{"HALO_CYBER","Кибер-нимб"},
-                {"CROWN","Корона короля"},{"CROWN_ICE","Ледяная корона"},{"CROWN_DARK","Тёмная корона"},{"VISOR","Кибер-визор"},
-                {"VISOR_RED","Красный визор"},{"VISOR_GOLD","Золотой визор"},{"HEADPHONES","Наушники"},{"TOPHAT","Цилиндр"}
+                {"CAP_RED","Красная кепка"},{"CAP_BLACK","Чёрная кепка"},{"CAP_NEON","Кибер-кепка"},{"HAT_WITCH","Шляпа ведьмы"},
+                {"HAT_COWBOY","Ковбой-шляпа"},{"SAMURAI_HELM","Шлем самурая"},{"TOPHAT","Цилиндр"},{"CROWN","Корона короля"},
+                {"CROWN_ICE","Ледяная корона"},{"CAT_EARS_BLACK","Чёрные ушки"},{"CAT_EARS_WHITE","Белые ушки"},{"CAT_EARS_FOX","Лисьи ушки"},
+                {"HORNS","Рожки демона"},{"HORNS_GOLD","Золотые рога"},{"HORNS_VOID","Рога Бездны"},{"HALO","Золотой нимб"},
+                {"HALO_VOID","Нимб Бездны"},{"HALO_CYBER","Кибер-нимб"},{"VISOR","Кибер-визор"},{"VISOR_RED","Красный визор"},
+                {"AVIATORS","Очки-авиаторы"},{"NINJA_BAND","Повязка ниндзя"},{"HEADPHONES","Наушники"},{"CROWN_DARK","Тёмная корона"}
             });
             case 4 -> addAll(list, "Шея", new String[][]{
                 {"GOLD_CHAIN","Золотая цепь"},{"DIAMOND_CHAIN","Алмазная цепь"},{"SILVER_CHAIN","Серебро-цепь"},{"RUBY_CHAIN","Рубин-цепь"},
