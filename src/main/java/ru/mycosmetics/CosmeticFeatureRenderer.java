@@ -9,6 +9,7 @@ import net.minecraft.client.model.ModelTransform;
 import net.minecraft.client.model.TexturedModelData;
 import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.feature.FeatureRenderer;
 import net.minecraft.client.render.entity.feature.FeatureRendererContext;
@@ -99,9 +100,9 @@ public class CosmeticFeatureRenderer extends FeatureRenderer<PlayerEntityRenderS
             Identifier baseTex = TextureManager.getBaseTexture(item);
             if (baseTex == null) continue;
 
-            RenderLayer baseLayer = RenderLayer.entityTranslucent(baseTex);
+            RenderLayer baseLayer = RenderLayers.entityTranslucent(baseTex);
             Identifier glowTex = TextureManager.getGlowTexture(item);
-            RenderLayer glowLayer = glowTex != null ? RenderLayer.entityTranslucent(glowTex) : null;
+            RenderLayer glowLayer = glowTex != null ? RenderLayers.entityTranslucent(glowTex) : null;
 
             matrices.push();
             if (slot == CosmeticPalettes.Slot.HEAD) {
