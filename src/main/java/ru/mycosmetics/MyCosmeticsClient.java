@@ -8,6 +8,7 @@ import net.minecraft.client.render.entity.PlayerEntityRenderer;
 import net.minecraft.particle.DragonBreathParticleEffect;
 import net.minecraft.particle.ParticleEffect;
 import net.minecraft.particle.ParticleTypes;
+import net.minecraft.util.math.MathHelper;
 
 public class MyCosmeticsClient implements ClientModInitializer {
     @Override
@@ -55,9 +56,12 @@ public class MyCosmeticsClient implements ClientModInitializer {
             default -> null;
         };
         if (effect != null && client.player.age % 2 == 0) {
-            double rx = (client.world.random.nextDouble() - 0.5) * 0.7;
-            double rz = (client.world.random.nextDouble() - 0.5) * 0.7;
-            client.world.addParticleClient(effect, client.player.getX() + rx, client.player.getY() + 0.15, client.player.getZ() + rz, 0, 0.03, 0);
+            float angle = client.player.age * 0.22f;
+            double rad = 0.58;
+            double px = client.player.getX() + MathHelper.cos(angle) * rad;
+            double pz = client.player.getZ() + MathHelper.sin(angle) * rad;
+            double py = client.player.getY() + 0.12 + (client.world.random.nextDouble() * 0.35);
+            client.world.addParticleClient(effect, px, py, pz, 0.0, 0.035, 0.0);
         }
     }
 }
