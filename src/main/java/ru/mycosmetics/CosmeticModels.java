@@ -1,39 +1,14 @@
 package ru.mycosmetics;
 
-import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.*;
-import net.minecraft.client.texture.*;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.math.*;
 import org.joml.Matrix4f;
-import java.util.HashMap;
-import java.util.Map;
 
 public class CosmeticModels {
-    private static final Map<String, Identifier> HD_CACHE = new HashMap<>();
-
     public static Identifier getHdTex(String style) {
-        if (HD_CACHE.containsKey(style)) return HD_CACHE.get(style);
-        int S = 512;
-        NativeImage img = new NativeImage(S, S, true);
-        int[] p = CosmeticPalettes.get(style);
-        for (int x = 0; x < S; x++) {
-            float u = x / (float) S;
-            for (int y = 0; y < S; y++) {
-                float v = y / (float) S;
-                float shade = 1.0f - 0.16f * (Math.abs(u - 0.5f) + Math.abs(v - 0.5f));
-                float grain = 0.96f + 0.04f * MathHelper.sin(u * 48.0f) * MathHelper.cos(v * 48.0f);
-                int r = (int) MathHelper.clamp(MathHelper.lerp(v * 0.6f, p[0], p[3]) * shade * grain, 0, 255);
-                int g = (int) MathHelper.clamp(MathHelper.lerp(v * 0.6f, p[1], p[4]) * shade * grain, 0, 255);
-                int b = (int) MathHelper.clamp(MathHelper.lerp(v * 0.6f, p[2], p[5]) * shade * grain, 0, 255);
-                img.setColorArgb(x, y, (0xFF << 24) | (r << 16) | (g << 8) | b);
-            }
-        }
-        Identifier id = Identifier.of("mycosmetics", "hd_" + style.toLowerCase());
-        MinecraftClient.getInstance().getTextureManager().registerTexture(id, new NativeImageBackedTexture(id::toString, img));
-        HD_CACHE.put(style, id);
-        return id;
+        return HighResAtlasManager.getAtlasFor(style);
     }
 
     public static void renderWing(MatrixStack m, VertexConsumerProvider pr, String style, int light, float age, float flap, boolean left) {
