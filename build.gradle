@@ -1,10 +1,24 @@
 import javax.imageio.ImageIO
 import java.awt.image.BufferedImage
 
-tasks.register('generateHighResAssets') {
-    def outDir = file("${buildDir}/generated/resources/assets/mycosmetics/textures/hd")
-    outputs.dir(outDir)
+def lerpColor = { int a, int b, float t ->
+    t = Math.max(0.0f, Math.min(1.0f, t))
+    int r = (int) (((a >> 16) & 0xFF) * (1 - t) + ((b >> 16) & 0xFF) * t)
+    int g = (int) (((a >> 8) & 0xFF) * (1 - t) + ((b >> 8) & 0xFF) * t)
+    int bl = (int) ((a & 0xFF) * (1 - t) + (b & 0xFF) * t)
+    return (0xFF << 24) | (r << 16) | (g << 8) | bl
+}
+
+def mulColor = { int argb, double f ->
+    int r = Math.min(255, Math.max(0, (int) (((argb >> 16) & 0xFF) * f)))
+    int g = Math.min(255, Math.max(0, (int) (((argb >> 8) & 0xFF) * f)))
+    int b = Math.min(255, Math.max(0, (int) ((argb & 0xFF) * f)))
+    return (0xFF << 24) | (r << 16) | (g << 8) | b
+}
+
+tasks.named('processResources') {
     doLast {
+        def outDir = new File(destinationDir, "assets/mycosmetics/textures/hd")
         outDir.mkdirs()
         def themes = [
             "feathers_gold":   [0xFFF6D365, 0xFFFDA085, 0xFFFFF8DC],
@@ -49,28 +63,3 @@ tasks.register('generateHighResAssets') {
         }
     }
 }
-
-def lerpColor(int a, int b, float t) {
-    t = Math.max(0.0f, Math.min(1.0f, t))
-    int r = (int) (((a >> 16) & 0xFF) * (1 - t) + ((b >> 16) & 0xFF) * t)
-    int g = (int) (((a >> 8) & 0xFF) * (1 - t) + ((b >> 8) & 0xFF) * t)
-    int bl = (int) ((a & 0xFF) * (1 - t) + (b & 0xFF) * t)
-    return (0xFF << 24) | (r << 16) | (g << 8) | bl
-}
-
-def mulColor(int argb, double f) {
-    int r = Math.min(255, Math.max(0, (int) (((argb >> 16) & 0xFF) * f)))
-    int g = Math.min(255, Math.max(0, (int) (((argb >> 8) & 0xFF) * f)))
-    int b = Math.min(255, Math.max(0, (int) ((argb & 0xFF) * f)))
-    return (0xFF << 24) | (r << 16) | (g << 8) | b
-}
-
-sourceSets {
-    main {
-        resources {
-            srcDir "${buildDir}/generated/resources"
-        }
-    }
-}
-
-processResources.dependsOn generateHighResAssets
