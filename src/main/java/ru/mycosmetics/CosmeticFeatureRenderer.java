@@ -33,32 +33,29 @@ public class CosmeticFeatureRenderer extends FeatureRenderer<PlayerEntityRenderS
         CosmeticConfig cfg = CosmeticConfig.INSTANCE;
         float age = state.age;
 
-        // 1. КРЫЛЬЯ (строго за спиной с плавным хлопком, без залёта на грудь)
         if (!"NONE".equals(cfg.wingStyle)) {
             if ("CUSTOM".equals(cfg.wingStyle)) {
                 Identifier custom = TextureManager.getTexture("wings", cfg.selectedWingFile);
-                if (custom != null) renderCustomWingPair(matrices, vertexConsumers, custom, light, age, limbDistance);
+                if (custom != null) renderCustomWingPair(matrices, vertexConsumers, custom, light, age);
             } else {
-                CosmeticModels.renderWings(matrices, vertexConsumers, cfg.wingStyle, light, age, limbDistance);
+                CosmeticModels.renderWings(matrices, vertexConsumers, cfg.wingStyle, light, age, 0.0f);
             }
         }
 
-        // 2. СПИНА И ПЛАЩИ
         if (!"NONE".equals(cfg.backStyle)) {
             if ("SHIELD".equals(cfg.backStyle)) {
                 Identifier tex = TextureManager.getTexture("shields", cfg.selectedBackFile);
                 if (tex != null) renderCustomShield(matrices, vertexConsumers, tex, light);
             } else if ("CAPE_CUSTOM".equals(cfg.backStyle)) {
                 Identifier tex = TextureManager.getTexture("capes", cfg.selectedBackFile);
-                if (tex != null) CapePhysicsRenderer.render(matrices, vertexConsumers, "CAPE_ROYAL", tex, light, age, limbDistance);
+                if (tex != null) CapePhysicsRenderer.render(matrices, vertexConsumers, "CAPE_ROYAL", tex, light, age, 0.0f);
             } else if (cfg.backStyle.startsWith("CAPE_")) {
-                CapePhysicsRenderer.render(matrices, vertexConsumers, cfg.backStyle, null, light, age, limbDistance);
+                CapePhysicsRenderer.render(matrices, vertexConsumers, cfg.backStyle, null, light, age, 0.0f);
             } else {
                 CosmeticModels.renderBackItem(matrices, vertexConsumers, cfg.backStyle, light, age);
             }
         }
 
-        // 3. ГОЛОВА
         if (!"NONE".equals(cfg.headStyle)) {
             matrices.push();
             this.getContextModel().head.applyTransform(matrices);
@@ -66,12 +63,10 @@ public class CosmeticFeatureRenderer extends FeatureRenderer<PlayerEntityRenderS
             matrices.pop();
         }
 
-        // 4. ШЕЯ
         if (!"NONE".equals(cfg.neckStyle)) {
             CosmeticModels.renderNeckItem(matrices, vertexConsumers, cfg.neckStyle, light, age);
         }
 
-        // 5. ПОЯС И АУРЫ
         if (!"NONE".equals(cfg.waistStyle)) {
             if (cfg.waistStyle.startsWith("AURA_")) {
                 AuraModels.render(matrices, vertexConsumers, cfg.waistStyle, light, age);
@@ -80,7 +75,6 @@ public class CosmeticFeatureRenderer extends FeatureRenderer<PlayerEntityRenderS
             }
         }
 
-        // 6. ПИТОМЕЦ (с реакцией на прыжок игрока!)
         if (!"NONE".equals(cfg.petStyle)) {
             MinecraftClient mc = MinecraftClient.getInstance();
             PlayerEntity player = mc.player;
@@ -90,36 +84,58 @@ public class CosmeticFeatureRenderer extends FeatureRenderer<PlayerEntityRenderS
                 double vy = player.getVelocity().y;
                 inAir = !player.isOnGround() && !player.isSwimming();
                 if (inAir) {
-                    // При взлёте питомец подпрыгивает выше, при падении плавно планирует
-                    targetJump = (float) MathHelper.clamp(vy * 0.75 + 0.28, -0.15, 0.52);
+                    targetJump = (float) MathHelper.clamp(vy * 0.85 + 0.32, -0.10, 0.58);
                 }
             }
-            smoothedPetJump = MathHelper.lerp(0.18f, smoothedPetJump, targetJump);
+            smoothedPetJump = MathHelper.lerp(0.22f, smoothedPetJump, targetJump);
 
             matrices.push();
-            // Позиция справа от игрока на уровне земли/пояса
             matrices.translate(0.58f, 0.88f - smoothedPetJump, -0.05f);
-            // Лёгкий наклон корпуса питомца при прыжке
             if (inAir) {
-                matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-smoothedPetJump * 35.0f));
+                matrices.multiply(RotationAxis.POSITIVE_X.rotationDegrees(-smoothedPetJump * 36.0f));
             }
-            PetModels.render(matrices, vertexConsumers, cfg.petStyle, light, age, limbDistance, inAir, smoothedPetJump);
+            PetModels.render(matrices, vertexConsumers, cfg.petStyle, light, age, 0.0f, inAir, smoothedPetJump);
             matrices.pop();
+        }
+
+        if (cfg.trailType != null && !"NONE".equals(cfg.trailType)) {
+            renderGroundEffectRing(matrices, vertexConsumers, cfg.trailType, age);
         }
     }
 
-    private void renderCustomWingPair(MatrixStack matrices, VertexConsumerProvider pr, Identifier tex, int light, float age, float limbDistance) {
-        // Раскрытие строго за спиной от 18° (сложены) до 68° (раскрыты) — никогда не уходят вперёд игрока
-        float flap = 18.0f + (MathHelper.sin(age * 0.22f) * 0.5f + 0.5f) * (32.0f + limbDistance * 22.0f);
+    private void renderGroundEffectRing(MatrixStack m, VertexConsumerProvider pr, String trail, float age) {
+        int[] p = CosmeticPalettes.get(trail);
+        Identifier tex = CosmeticModels.getHdTex(trail);
+        int full = 15728880;
+        m.push();
+        m.translate(0.0f, 1.44f, 0.0f);
+        m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(age * 1.3f));
+        int segs = 20;
+        for (int i = 0; i < segs; i++) {
+            m.push();
+            m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees((360.0f / segs) * i));
+            float pulse = MathHelper.sin(age * 0.11f + i * 0.6f) * 0.03f;
+            CosmeticModels.hdBox(m, pr, tex, full, -0.055f, -0.01f, 0.52f + pulse, 0.055f, 0.012f, 0.56f + pulse, p[0], p[1], p[2]);
+            if (i % 4 == 0) {
+                float orbY = -0.08f + MathHelper.sin(age * 0.11f + i) * 0.06f;
+                CosmeticModels.hdBox(m, pr, tex, full, -0.025f, orbY - 0.025f, 0.54f, 0.025f, orbY + 0.025f, 0.59f, p[6], p[7], p[8]);
+            }
+            m.pop();
+        }
+        m.pop();
+    }
+
+    private void renderCustomWingPair(MatrixStack matrices, VertexConsumerProvider pr, Identifier tex, int light, float age) {
+        float flap = 14.0f + (MathHelper.sin(age * 0.11f) * 0.5f + 0.5f) * 40.0f;
         for (int side : new int[]{-1, 1}) {
             matrices.push();
-            matrices.translate(side * 0.08f, 0.12f, 0.16f);
-            matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(side * flap));
-            matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(side * -10.0f));
+            matrices.translate(side * 0.06f, 0.12f, 0.15f);
+            matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-side * flap));
+            matrices.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(side * -8.0f));
             VertexConsumer vc = pr.getBuffer(RenderLayers.entityTranslucent(tex));
             Matrix4f m = matrices.peek().getPositionMatrix();
-            float x1 = side == 1 ? 0.0f : -1.15f;
-            float x2 = side == 1 ? 1.15f : 0.0f;
+            float x1 = side == 1 ? 0.0f : -1.10f;
+            float x2 = side == 1 ? 1.10f : 0.0f;
             float u1 = side == 1 ? 0.0f : 1.0f;
             float u2 = side == 1 ? 1.0f : 0.0f;
             vc.vertex(m, x1, -0.25f, 0).color(255, 255, 255, 255).texture(u1, 0).overlay(OverlayTexture.DEFAULT_UV).light(light).normal(0, 0, 1);
