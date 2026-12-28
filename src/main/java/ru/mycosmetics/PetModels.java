@@ -82,7 +82,8 @@ public class PetModels {
         } else if ("AXOLOTL_PET".equals(style)) {
             hdBox(m, pr, tex, light, -0.085f, 0.08f, -0.14f, 0.085f, 0.19f, 0.14f, p[0], p[1], p[2]);
             hdBox(m, pr, tex, light, -0.015f, 0.04f, -0.10f, 0.015f, 0.08f, 0.14f, p[3], p[4], p[5]);
-            m.push(); m.translate(0.0f, 0.02f, -0.13f);
+            m.push();
+            m.translate(0.0f, 0.02f, -0.13f);
             m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(headTurn));
             hdBox(m, pr, tex, light, -0.10f, -0.08f, -0.08f, 0.10f, 0.07f, 0.07f, p[0], p[1], p[2]);
             for (float gy : new float[]{-0.06f, -0.01f, 0.04f}) {
@@ -92,7 +93,9 @@ public class PetModels {
             hdBox(m, pr, tex, full, -0.07f, -0.04f, -0.086f, -0.03f, 0.00f, -0.075f, 20, 20, 30);
             hdBox(m, pr, tex, full, 0.03f, -0.04f, -0.086f, 0.07f, 0.00f, -0.075f, 20, 20, 30);
             m.pop();
-            m.push(); m.translate(0.0f, 0.10f, 0.14f); m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(wag));
+            m.push();
+            m.translate(0.0f, 0.10f, 0.14f);
+            m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(wag));
             hdBox(m, pr, tex, light, -0.025f, -0.04f, 0.0f, 0.025f, 0.06f, 0.18f, p[3], p[4], p[5]);
             m.pop();
             hdBox(m, pr, tex, light, -0.075f, 0.19f, -0.10f + leg, -0.025f, 0.29f, -0.05f + leg, p[0], p[1], p[2]);
@@ -108,6 +111,104 @@ public class PetModels {
             hdBox(m, pr, tex, full, 0.02f, -0.04f, -0.112f, 0.075f, 0.015f, -0.10f, p[6], p[7], p[8]);
             hdBox(m, pr, tex, light, -0.02f, 0.01f, -0.125f, 0.02f, 0.05f, -0.10f, 245, 165, 35);
             float wf = MathHelper.sin(age * 0.35f) * 18.0f;
-            m.push(); m.translate(-0.10f, 0.02f, 0.0f); m.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(wf));
-            hdBox(m, pr, tex, light, -0.03f, 0.0f, -0.07f, 0.0f, 0.14f, 0.07f, p[3], p[4], p[5]); m.pop();
-            m.push(); m.translate(0.10f, 0.02f, 0.0f); m.multiply(RotationAxis.POSITIVE_
+            m.push();
+            m.translate(-0.10f, 0.02f, 0.0f);
+            m.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(wf));
+            hdBox(m, pr, tex, light, -0.03f, 0.0f, -0.07f, 0.0f, 0.14f, 0.07f, p[3], p[4], p[5]);
+            m.pop();
+            m.push();
+            m.translate(0.10f, 0.02f, 0.0f);
+            m.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(-wf));
+            hdBox(m, pr, tex, light, 0.0f, 0.0f, -0.07f, 0.03f, 0.14f, 0.07f, p[3], p[4], p[5]);
+            m.pop();
+            hdBox(m, pr, tex, light, -0.07f, 0.19f, -0.05f + leg, -0.02f, 0.29f, 0.02f + leg, 245, 165, 35);
+            hdBox(m, pr, tex, light, 0.02f, 0.19f, -0.05f - leg, 0.07f, 0.29f, 0.02f - leg, 245, 165, 35);
+        } else if ("TURTLE_PET".equals(style)) {
+            hdBox(m, pr, tex, light, -0.14f, 0.05f, -0.15f, 0.14f, 0.18f, 0.15f, p[0], p[1], p[2]);
+            hdBox(m, pr, tex, light, -0.11f, 0.02f, -0.12f, 0.11f, 0.05f, 0.12f, 235, 245, 235);
+            hdBox(m, pr, tex, light, -0.15f, 0.16f, -0.16f, 0.15f, 0.21f, 0.16f, p[3], p[4], p[5]);
+            hdBox(m, pr, tex, light, -0.055f, 0.10f, -0.24f, 0.055f, 0.18f, -0.15f, p[6], p[7], p[8]);
+            hdBox(m, pr, tex, full, -0.045f, 0.12f, -0.245f, -0.02f, 0.15f, -0.235f, 20, 20, 28);
+            hdBox(m, pr, tex, full, 0.02f, 0.12f, -0.245f, 0.045f, 0.15f, -0.235f, 20, 20, 28);
+            hdBox(m, pr, tex, light, -0.12f, 0.21f, -0.12f + leg, -0.05f, 0.30f, -0.05f + leg, p[6], p[7], p[8]);
+            hdBox(m, pr, tex, light, 0.05f, 0.21f, -0.12f - leg, 0.12f, 0.30f, -0.05f - leg, p[6], p[7], p[8]);
+        } else if ("DRAGON".equals(style) || "PHOENIX_PET".equals(style) || "BAT_PET".equals(style) || "MINI_BEE".equals(style)) {
+            hdBox(m, pr, tex, light, -0.09f, -0.02f, -0.13f, 0.09f, 0.13f, 0.13f, p[0], p[1], p[2]);
+            hdBox(m, pr, tex, light, -0.07f, -0.10f, -0.21f, 0.07f, 0.02f, -0.11f, p[0], p[1], p[2]);
+            hdBox(m, pr, tex, full, -0.06f, -0.07f, -0.22f, -0.02f, -0.03f, -0.20f, p[6], p[7], p[8]);
+            hdBox(m, pr, tex, full, 0.02f, -0.07f, -0.22f, 0.06f, -0.03f, -0.20f, p[6], p[7], p[8]);
+            m.push();
+            m.translate(0.0f, 0.05f, 0.13f);
+            m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(wag));
+            hdBox(m, pr, tex, light, -0.03f, -0.02f, 0.0f, 0.03f, 0.04f, 0.18f, p[3], p[4], p[5]);
+            m.pop();
+            float wf = MathHelper.sin(age * 0.45f) * 32.0f;
+            m.push();
+            m.translate(-0.09f, 0.02f, 0.0f);
+            m.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(wf));
+            hdBox(m, pr, tex, full, -0.26f, -0.01f, -0.06f, 0.0f, 0.015f, 0.07f, p[3], p[4], p[5]);
+            m.pop();
+            m.push();
+            m.translate(0.09f, 0.02f, 0.0f);
+            m.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(-wf));
+            hdBox(m, pr, tex, full, 0.0f, -0.01f, -0.06f, 0.26f, 0.015f, 0.07f, p[3], p[4], p[5]);
+            m.pop();
+        } else if ("UFO".equals(style) || "CYBER_DRONE".equals(style)) {
+            m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(age * 4.5f));
+            hdBox(m, pr, tex, light, -0.20f, 0.02f, -0.20f, 0.20f, 0.08f, 0.20f, p[0], p[1], p[2]);
+            hdBox(m, pr, tex, full, -0.10f, -0.06f, -0.10f, 0.10f, 0.02f, 0.10f, p[3], p[4], p[5]);
+            hdBox(m, pr, tex, full, -0.22f, 0.04f, -0.03f, 0.22f, 0.06f, 0.03f, p[6], p[7], p[8]);
+            hdBox(m, pr, tex, full, -0.03f, 0.04f, -0.22f, 0.03f, 0.06f, 0.22f, p[6], p[7], p[8]);
+        } else {
+            hdBox(m, pr, tex, light, -0.09f, 0.06f, -0.13f, 0.09f, 0.20f, 0.13f, p[0], p[1], p[2]);
+            hdBox(m, pr, tex, light, -0.08f, 0.14f, -0.135f, 0.08f, 0.205f, 0.11f, p[3], p[4], p[5]);
+            hdBox(m, pr, tex, light, -0.095f, 0.05f, -0.138f, 0.095f, 0.075f, 0.138f, p[6], p[7], p[8]);
+
+            m.push();
+            m.translate(0.0f, -0.01f, -0.12f);
+            m.multiply(RotationAxis.POSITIVE_X.rotationDegrees(headNod));
+            m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(headTurn));
+            hdBox(m, pr, tex, light, -0.10f, -0.08f, -0.08f, 0.10f, 0.08f, 0.08f, p[0], p[1], p[2]);
+            hdBox(m, pr, tex, light, -0.05f, 0.01f, -0.12f, 0.05f, 0.075f, -0.07f, p[3], p[4], p[5]);
+            hdBox(m, pr, tex, light, -0.02f, 0.015f, -0.128f, 0.02f, 0.04f, -0.118f, 35, 30, 35);
+            hdBox(m, pr, tex, light, -0.09f, -0.16f, -0.02f, -0.035f, -0.08f, 0.04f, p[0], p[1], p[2]);
+            hdBox(m, pr, tex, light, 0.035f, -0.16f, -0.02f, 0.09f, -0.08f, 0.04f, p[0], p[1], p[2]);
+            hdBox(m, pr, tex, light, -0.075f, -0.14f, -0.025f, -0.045f, -0.08f, -0.015f, p[3], p[4], p[5]);
+            hdBox(m, pr, tex, light, 0.045f, -0.14f, -0.025f, 0.075f, -0.08f, -0.015f, p[3], p[4], p[5]);
+            hdBox(m, pr, tex, full, -0.07f, -0.03f, -0.088f, -0.025f, 0.02f, -0.075f, p[6], p[7], p[8]);
+            hdBox(m, pr, tex, full, 0.025f, -0.03f, -0.088f, 0.07f, 0.02f, -0.075f, p[6], p[7], p[8]);
+            m.pop();
+
+            m.push();
+            m.translate(0.0f, 0.08f, 0.13f);
+            m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(wag));
+            hdBox(m, pr, tex, light, -0.03f, -0.03f, 0.0f, 0.03f, 0.03f, 0.10f, p[0], p[1], p[2]);
+            hdBox(m, pr, tex, light, -0.035f, -0.06f, 0.09f, 0.035f, 0.01f, 0.18f, p[3], p[4], p[5]);
+            m.pop();
+
+            hdBox(m, pr, tex, light, -0.08f, 0.20f, -0.11f + leg, -0.025f, 0.30f, -0.055f + leg, p[0], p[1], p[2]);
+            hdBox(m, pr, tex, light, 0.025f, 0.20f, -0.11f - leg, 0.08f, 0.30f, -0.055f - leg, p[0], p[1], p[2]);
+            hdBox(m, pr, tex, light, -0.08f, 0.20f, 0.055f - leg, -0.025f, 0.30f, 0.11f - leg, p[0], p[1], p[2]);
+            hdBox(m, pr, tex, light, 0.025f, 0.20f, 0.055f + leg, 0.08f, 0.30f, 0.11f + leg, p[0], p[1], p[2]);
+        }
+        m.pop();
+    }
+
+    private static void hdBox(MatrixStack matrices, VertexConsumerProvider pr, Identifier tex, int light, float x1, float y1, float z1, float x2, float y2, float z2, int r, int g, int b) {
+        VertexConsumer vc = pr.getBuffer(RenderLayers.entityTranslucent(tex));
+        Matrix4f m = matrices.peek().getPositionMatrix();
+        q(vc, m, x1, y1, z2, x2, y1, z2, x2, y2, z2, x1, y2, z2, (int) (r * 0.96f), (int) (g * 0.96f), (int) (b * 0.96f), light);
+        q(vc, m, x2, y1, z1, x1, y1, z1, x1, y2, z1, x2, y2, z1, (int) (r * 0.96f), (int) (g * 0.96f), (int) (b * 0.96f), light);
+        q(vc, m, x1, y1, z1, x1, y1, z2, x1, y2, z2, x1, y2, z1, (int) (r * 0.85f), (int) (g * 0.85f), (int) (b * 0.85f), light);
+        q(vc, m, x2, y1, z2, x2, y1, z1, x2, y2, z1, x2, y2, z2, (int) (r * 0.85f), (int) (g * 0.85f), (int) (b * 0.85f), light);
+        q(vc, m, x1, y1, z1, x2, y1, z1, x2, y1, z2, x1, y1, z2, r, g, b, light);
+        q(vc, m, x1, y2, z2, x2, y2, z2, x2, y2, z1, x1, y2, z1, (int) (r * 0.72f), (int) (g * 0.72f), (int) (b * 0.72f), light);
+    }
+
+    private static void q(VertexConsumer vc, Matrix4f m, float x1, float y1, float z1, float x2, float y2, float z2, float x3, float y3, float z3, float x4, float y4, float z4, int r, int g, int b, int light) {
+        vc.vertex(m, x1, y1, z1).color(r, g, b, 255).texture(0, 0).overlay(OverlayTexture.DEFAULT_UV).light(light).normal(0, 1, 0);
+        vc.vertex(m, x2, y2, z2).color(r, g, b, 255).texture(1, 0).overlay(OverlayTexture.DEFAULT_UV).light(light).normal(0, 1, 0);
+        vc.vertex(m, x3, y3, z3).color(r, g, b, 255).texture(1, 1).overlay(OverlayTexture.DEFAULT_UV).light(light).normal(0, 1, 0);
+        vc.vertex(m, x4, y4, z4).color(r, g, b, 255).texture(0, 1).overlay(OverlayTexture.DEFAULT_UV).light(light).normal(0, 1, 0);
+    }
+}
