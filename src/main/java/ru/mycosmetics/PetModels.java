@@ -12,10 +12,10 @@ public class PetModels {
     }
 
     public static void render(MatrixStack m, VertexConsumerProvider pr, String style, int light, float age, float walkSpeed) {
-        render(m, pr, style, light, age, walkSpeed, true);
+        render(m, pr, style, light, age, walkSpeed, false, 0.0f);
     }
 
-    public static void render(MatrixStack m, VertexConsumerProvider pr, String style, int light, float age, float walkSpeed, boolean onGround) {
+    public static void render(MatrixStack m, VertexConsumerProvider pr, String style, int light, float age, float limbDistance, boolean inAir, float jumpHeight) {
         int[] p = CosmeticPalettes.get(style);
         Identifier tex = getPetHdTexture(style);
         int full = 15728880;
@@ -24,16 +24,12 @@ public class PetModels {
 
         float hover = MathHelper.sin(age * 0.11f) * 0.025f;
         float bob = Math.abs(MathHelper.sin(age * 0.11f)) * 0.02f;
-        float jumpLift = onGround ? 0.0f : (0.18f + MathHelper.sin(age * 0.22f) * 0.03f);
-        float jumpTilt = onGround ? 0.0f : -12.0f;
-
         float headNod = MathHelper.sin(age * 0.11f) * 4.5f;
         float headTurn = MathHelper.cos(age * 0.08f) * 7.0f;
-        float leg = onGround ? MathHelper.sin(age * 0.11f) * 0.035f : 0.045f;
+        float leg = inAir ? 0.055f : MathHelper.sin(age * 0.11f) * 0.035f;
         float wag = MathHelper.sin(age * 0.11f) * 18.0f;
 
-        m.translate(0.0f, -bob - hover - jumpLift, 0.0f);
-        m.multiply(RotationAxis.POSITIVE_X.rotationDegrees(jumpTilt));
+        m.translate(0.0f, -bob - hover, 0.0f);
 
         if ("MINION".equals(style)) {
             hdBox(m, pr, tex, light, -0.12f, -0.19f, -0.10f, 0.12f, 0.09f, 0.10f, p[0], p[1], p[2]);
