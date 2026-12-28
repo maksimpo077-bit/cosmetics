@@ -14,27 +14,27 @@ public class CapePhysicsRenderer {
     public static void render(MatrixStack m, VertexConsumerProvider pr, String style, Identifier customTex, int light, float age, float limbDistance) {
         int[] p = CosmeticPalettes.get(style);
         Identifier tex = customTex != null ? customTex : CosmeticModels.getHdTex(style);
+        int full = 15728880;
 
         m.push();
         m.translate(0.0f, 0.02f, 0.14f);
 
-        // Плечевые застёжки-пряжки плаща
-        CosmeticModels.hdBox(m, pr, tex, 15728880, -0.27f, -0.02f, -0.03f, -0.17f, 0.04f, 0.03f, p[6], p[7], p[8]);
-        CosmeticModels.hdBox(m, pr, tex, 15728880, 0.17f, -0.02f, -0.03f, 0.27f, 0.04f, 0.03f, p[6], p[7], p[8]);
+        CosmeticModels.hdBox(m, pr, tex, full, -0.275f, -0.025f, -0.032f, -0.165f, 0.045f, 0.032f, p[6], p[7], p[8]);
+        CosmeticModels.hdBox(m, pr, tex, full, 0.165f, -0.025f, -0.032f, 0.275f, 0.045f, 0.032f, p[6], p[7], p[8]);
         CosmeticModels.hdBox(m, pr, tex, light, -0.18f, -0.01f, -0.01f, 0.18f, 0.03f, 0.02f, p[3], p[4], p[5]);
 
-        int segments = 10;
-        float segH = 0.095f;
-        float baseTilt = 8.0f + limbDistance * 38.0f;
+        int segments = 12;
+        float segH = 0.082f;
+        float baseTilt = 14.0f;
 
         m.multiply(RotationAxis.POSITIVE_X.rotationDegrees(baseTilt));
 
         for (int i = 0; i < segments; i++) {
             float t = i / (float) segments;
-            float wave = MathHelper.sin(age * 0.18f - i * 0.55f) * (2.2f + limbDistance * 6.5f);
+            float wave = MathHelper.sin(age * 0.11f - i * 0.45f) * 2.4f;
             m.multiply(RotationAxis.POSITIVE_X.rotationDegrees(wave));
 
-            float halfW = 0.26f + t * 0.045f; // плащ слегка расширяется книзу
+            float halfW = 0.26f + t * 0.055f;
             int r = (int) MathHelper.lerp(t, p[0], p[3]);
             int g = (int) MathHelper.lerp(t, p[1], p[4]);
             int b = (int) MathHelper.lerp(t, p[2], p[5]);
@@ -42,20 +42,16 @@ public class CapePhysicsRenderer {
             if (customTex != null) {
                 drawStrip(m, pr, customTex, light, -halfW, 0.0f, halfW, segH, t, t + 1.0f / segments, 255, 255, 255);
             } else {
-                // Основное полотно сегмента
                 CosmeticModels.hdBox(m, pr, tex, light, -halfW, 0.0f, -0.008f, halfW, segH, 0.008f, r, g, b);
-                // Светящаяся 3D-окантовка по левому и правому краям
-                CosmeticModels.hdBox(m, pr, tex, 15728880, -halfW - 0.016f, 0.0f, -0.012f, -halfW, segH, 0.012f, p[6], p[7], p[8]);
-                CosmeticModels.hdBox(m, pr, tex, 15728880, halfW, 0.0f, -0.012f, halfW + 0.016f, segH, 0.012f, p[6], p[7], p[8]);
+                CosmeticModels.hdBox(m, pr, tex, full, -halfW - 0.018f, 0.0f, -0.012f, -halfW, segH, 0.012f, p[6], p[7], p[8]);
+                CosmeticModels.hdBox(m, pr, tex, full, halfW, 0.0f, -0.012f, halfW + 0.018f, segH, 0.012f, p[6], p[7], p[8]);
 
-                // Центральный гербовый узор в середине плаща
-                if (i >= 3 && i <= 6) {
-                    float emblemW = 0.045f * (1.0f - Math.abs(i - 4.5f) * 0.35f);
-                    CosmeticModels.hdBox(m, pr, tex, 15728880, -emblemW, 0.01f, 0.008f, emblemW, segH - 0.01f, 0.015f, p[6], p[7], p[8]);
+                if (i >= 4 && i <= 7) {
+                    float emblemW = 0.052f * (1.0f - Math.abs(i - 5.5f) * 0.32f);
+                    CosmeticModels.hdBox(m, pr, tex, full, -emblemW, 0.008f, 0.008f, emblemW, segH - 0.008f, 0.016f, p[6], p[7], p[8]);
                 }
-                // Нижняя бахрома / кайма на последнем сегменте
                 if (i == segments - 1) {
-                    CosmeticModels.hdBox(m, pr, tex, 15728880, -halfW - 0.016f, segH, -0.013f, halfW + 0.016f, segH + 0.025f, 0.013f, p[6], p[7], p[8]);
+                    CosmeticModels.hdBox(m, pr, tex, full, -halfW - 0.018f, segH, -0.014f, halfW + 0.018f, segH + 0.028f, 0.014f, p[6], p[7], p[8]);
                 }
             }
             m.translate(0.0f, segH, 0.0f);
