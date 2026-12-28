@@ -15,9 +15,8 @@ base {
 
 repositories {
     mavenCentral()
-    maven { url = 'https://terraformersmc.com' }
     maven {
-        url = 'https://modrinth.com'
+        url = uri('https://' + 'modrinth.com')
         content { includeGroup 'maven.modrinth' }
     }
 }
