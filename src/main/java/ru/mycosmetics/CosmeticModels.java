@@ -17,16 +17,16 @@ public class CosmeticModels {
         int full = 15728880;
 
         float phase = (MathHelper.sin(age * 0.11f) + 1.0f) * 0.5f;
-        float baseAngle = 14.0f + phase * 40.0f;
-        float midBend = 4.0f + phase * 14.0f;
-        float tipBend = 3.0f + phase * 12.0f;
-        float verticalBreath = MathHelper.cos(age * 0.11f) * 0.015f;
+        float baseAngle = 14.0f + phase * 38.0f;
+        float midBend = 5.0f + phase * 14.0f;
+        float tipBend = 4.0f + phase * 12.0f;
 
         m.push();
-        m.translate(0.0f, 0.14f + verticalBreath, 0.135f);
+        m.translate(0.0f, 0.14f, 0.135f);
 
-        hdBox(m, pr, tex, light, -0.07f, -0.05f, -0.01f, 0.07f, 0.09f, 0.035f, p[0], p[1], p[2]);
-        hdBox(m, pr, tex, full, -0.035f, -0.025f, 0.025f, 0.035f, 0.065f, 0.048f, p[6], p[7], p[8]);
+        // Центральный спинной замок-крепление
+        hdBox(m, pr, tex, light, -0.075f, -0.055f, -0.012f, 0.075f, 0.095f, 0.036f, p[0], p[1], p[2]);
+        hdBox(m, pr, tex, full, -0.038f, -0.025f, 0.024f, 0.038f, 0.065f, 0.048f, p[6], p[7], p[8]);
 
         for (int side : new int[]{-1, 1}) {
             m.push();
@@ -35,53 +35,54 @@ public class CosmeticModels {
             m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-side * baseAngle));
 
             if (style.startsWith("MECHA") || style.startsWith("CYBER")) {
-                hdBox(m, pr, tex, light, side < 0 ? -0.36f : 0.0f, -0.10f, -0.018f, side < 0 ? 0.0f : 0.36f, 0.05f, 0.018f, p[0], p[1], p[2]);
-                hdBox(m, pr, tex, full, side < 0 ? -0.34f : 0.04f, -0.06f, -0.022f, side < 0 ? -0.04f : 0.34f, -0.02f, 0.022f, p[6], p[7], p[8]);
-                for (int b = 0; b < 5; b++) {
-                    float bx = side * (0.08f + b * 0.06f);
-                    float len = 0.42f + b * 0.07f;
-                    hdBox(m, pr, tex, full, bx - 0.014f, 0.02f, -0.012f, bx + 0.014f, len, 0.012f, p[6], p[7], p[8]);
-                    hdBox(m, pr, tex, light, bx - 0.022f, 0.04f, -0.008f, bx + 0.022f, len * 0.72f, 0.008f, p[3], p[4], p[5]);
-                }
-                m.translate(side * 0.35f, -0.06f, 0.0f);
+                // Секция 1: цельная бронеплита + неоновое энергетическое полотно
+                float x1 = side < 0 ? -0.36f : 0.0f;
+                float x2 = side < 0 ? 0.0f : 0.36f;
+                hdBox(m, pr, tex, light, x1, -0.11f, -0.020f, x2, 0.02f, 0.020f, p[0], p[1], p[2]);
+                hdBox(m, pr, tex, full, x1, -0.08f, -0.024f, x2, -0.04f, 0.024f, p[6], p[7], p[8]);
+                hdBox(m, pr, tex, full, x1, 0.02f, -0.010f, x2, 0.44f, 0.010f, p[3], p[4], p[5]);
+                hdBox(m, pr, tex, full, x1, 0.42f, -0.013f, x2, 0.47f, 0.013f, p[6], p[7], p[8]);
+
+                // Секция 2: внешнее цельное энерго-крыло
+                m.translate(side * 0.355f, -0.04f, 0.0f);
                 m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-side * midBend));
-                hdBox(m, pr, tex, light, side < 0 ? -0.42f : 0.0f, -0.05f, -0.014f, side < 0 ? 0.0f : 0.42f, 0.04f, 0.014f, p[0], p[1], p[2]);
-                for (int b = 0; b < 5; b++) {
-                    float bx = side * (0.06f + b * 0.075f);
-                    float len = 0.65f - b * 0.06f;
-                    hdBox(m, pr, tex, full, bx - 0.015f, 0.01f, -0.01f, bx + 0.015f, len, 0.01f, p[6], p[7], p[8]);
-                }
+                float ox1 = side < 0 ? -0.46f : 0.0f;
+                float ox2 = side < 0 ? 0.0f : 0.46f;
+                hdBox(m, pr, tex, light, ox1, -0.07f, -0.016f, ox2, 0.02f, 0.016f, p[0], p[1], p[2]);
+                hdBox(m, pr, tex, full, ox1, 0.02f, -0.008f, ox2, 0.56f, 0.008f, p[3], p[4], p[5]);
+                hdBox(m, pr, tex, full, ox1, 0.54f, -0.011f, ox2, 0.59f, 0.011f, p[6], p[7], p[8]);
             } else {
-                hdBox(m, pr, tex, light, side < 0 ? -0.34f : 0.0f, -0.14f, -0.022f, side < 0 ? 0.0f : 0.34f, 0.03f, 0.022f, p[0], p[1], p[2]);
-                hdBox(m, pr, tex, full, side < 0 ? -0.32f : 0.03f, -0.15f, -0.015f, side < 0 ? -0.03f : 0.32f, -0.11f, 0.015f, p[6], p[7], p[8]);
-
-                for (int f = 0; f < 6; f++) {
-                    float fx = side * (0.04f + f * 0.052f);
-                    float fLen = 0.32f + f * 0.045f;
-                    hdBox(m, pr, tex, light, fx - 0.028f, -0.04f, -0.016f, fx + 0.028f, fLen * 0.65f, 0.016f, p[0], p[1], p[2]);
-                    hdBox(m, pr, tex, light, fx - 0.024f, fLen * 0.55f, -0.011f, fx + 0.024f, fLen, 0.011f, p[3], p[4], p[5]);
-                    hdBox(m, pr, tex, full, fx - 0.005f, -0.02f, -0.018f, fx + 0.005f, fLen * 0.96f, 0.018f, p[6], p[7], p[8]);
+                // Секция 1: цельное плечевое полотно крыла без щелей
+                float x1 = side < 0 ? -0.35f : 0.0f;
+                float x2 = side < 0 ? 0.0f : 0.35f;
+                hdBox(m, pr, tex, light, x1, -0.14f, -0.022f, x2, 0.04f, 0.022f, p[0], p[1], p[2]);
+                hdBox(m, pr, tex, full, x1, -0.15f, -0.016f, x2, -0.11f, 0.016f, p[6], p[7], p[8]);
+                hdBox(m, pr, tex, light, x1, 0.04f, -0.015f, x2, 0.36f, 0.015f, p[3], p[4], p[5]);
+                // Зубчатая рельефная кромка по нижнему краю (монолитная)
+                for (int k = 0; k < 5; k++) {
+                    float kx = side * (0.035f + k * 0.068f);
+                    hdBox(m, pr, tex, full, kx - 0.035f, 0.35f, -0.011f, kx + 0.035f, 0.41f + (k % 2) * 0.03f, 0.011f, p[6], p[7], p[8]);
                 }
 
-                m.translate(side * 0.33f, -0.11f, 0.0f);
+                // Секция 2: цельное среднее полотно маховой части
+                m.translate(side * 0.345f, -0.08f, 0.0f);
                 m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-side * midBend));
-                hdBox(m, pr, tex, light, side < 0 ? -0.36f : 0.0f, -0.06f, -0.018f, side < 0 ? 0.0f : 0.36f, 0.03f, 0.018f, p[0], p[1], p[2]);
-
-                for (int f = 0; f < 6; f++) {
-                    float fx = side * (0.03f + f * 0.058f);
-                    float fLen = 0.64f - f * 0.035f;
-                    hdBox(m, pr, tex, light, fx - 0.029f, -0.02f, -0.013f, fx + 0.029f, fLen * 0.72f, 0.013f, p[3], p[4], p[5]);
-                    hdBox(m, pr, tex, full, fx - 0.022f, fLen * 0.68f, -0.009f, fx + 0.022f, fLen, 0.009f, p[6], p[7], p[8]);
-                    hdBox(m, pr, tex, full, fx - 0.004f, 0.0f, -0.015f, fx + 0.004f, fLen * 0.95f, 0.015f, p[6], p[7], p[8]);
+                float mx1 = side < 0 ? -0.38f : 0.0f;
+                float mx2 = side < 0 ? 0.0f : 0.38f;
+                hdBox(m, pr, tex, light, mx1, -0.06f, -0.018f, mx2, 0.14f, 0.018f, p[0], p[1], p[2]);
+                hdBox(m, pr, tex, light, mx1, 0.14f, -0.013f, mx2, 0.50f, 0.013f, p[3], p[4], p[5]);
+                for (int k = 0; k < 5; k++) {
+                    float kx = side * (0.038f + k * 0.074f);
+                    hdBox(m, pr, tex, full, kx - 0.038f, 0.49f, -0.009f, kx + 0.038f, 0.57f - k * 0.015f, 0.009f, p[6], p[7], p[8]);
                 }
 
-                m.translate(side * 0.35f, -0.03f, 0.0f);
+                // Секция 3: цельное сужающееся окончание крыла
+                m.translate(side * 0.375f, -0.02f, 0.0f);
                 m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-side * tipBend));
-                for (int f = 0; f < 4; f++) {
-                    float fx = side * (0.02f + f * 0.055f);
-                    float fLen = 0.56f - f * 0.085f;
-                    hdBox(m, pr, tex, full, fx - 0.024f, -0.01f, -0.009f, fx + 0.024f, fLen, 0.009f, p[6], p[7], p[8]);
-                }
+                float tx1 = side < 0 ? -0.26f : 0.0f;
+                float tx2 = side < 0 ? 0.0f : 0.26f;
+                hdBox(m, pr, tex, light, tx1, -0.02f, -0.012f, tx2, 0.32f, 0.012f, p[3], p[4], p[5]);
+                hdBox(m, pr, tex, full, tx1, 0.31f, -0.009f, tx2, 0.44f, 0.009f, p[6], p[7], p[8]);
             }
             m.pop();
         }
