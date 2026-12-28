@@ -18,15 +18,15 @@ public class CosmeticModels {
 
         float phase = (MathHelper.sin(age * 0.11f) + 1.0f) * 0.5f;
         float baseAngle = 14.0f + phase * 38.0f;
-        float midBend = 5.0f + phase * 14.0f;
-        float tipBend = 4.0f + phase * 12.0f;
+        float midBend = 4.0f + phase * 14.0f;
+        float verticalBreath = MathHelper.cos(age * 0.11f) * 0.015f;
 
         m.push();
-        m.translate(0.0f, 0.14f, 0.135f);
+        m.translate(0.0f, 0.14f + verticalBreath, 0.135f);
 
-        // Центральный спинной замок-крепление
-        hdBox(m, pr, tex, light, -0.075f, -0.055f, -0.012f, 0.075f, 0.095f, 0.036f, p[0], p[1], p[2]);
-        hdBox(m, pr, tex, full, -0.038f, -0.025f, 0.024f, 0.038f, 0.065f, 0.048f, p[6], p[7], p[8]);
+        // Центральный спинной хребет-крепление крыльев
+        hdBox(m, pr, tex, light, -0.07f, -0.05f, -0.01f, 0.07f, 0.09f, 0.035f, p[0], p[1], p[2]);
+        hdBox(m, pr, tex, full, -0.035f, -0.025f, 0.025f, 0.035f, 0.065f, 0.048f, p[6], p[7], p[8]);
 
         for (int side : new int[]{-1, 1}) {
             m.push();
@@ -34,55 +34,53 @@ public class CosmeticModels {
             m.multiply(RotationAxis.POSITIVE_X.rotationDegrees(6.0f));
             m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-side * baseAngle));
 
-            if (style.startsWith("MECHA") || style.startsWith("CYBER")) {
-                // Секция 1: цельная бронеплита + неоновое энергетическое полотно
-                float x1 = side < 0 ? -0.36f : 0.0f;
-                float x2 = side < 0 ? 0.0f : 0.36f;
-                hdBox(m, pr, tex, light, x1, -0.11f, -0.020f, x2, 0.02f, 0.020f, p[0], p[1], p[2]);
-                hdBox(m, pr, tex, full, x1, -0.08f, -0.024f, x2, -0.04f, 0.024f, p[6], p[7], p[8]);
-                hdBox(m, pr, tex, full, x1, 0.02f, -0.010f, x2, 0.44f, 0.010f, p[3], p[4], p[5]);
-                hdBox(m, pr, tex, full, x1, 0.42f, -0.013f, x2, 0.47f, 0.013f, p[6], p[7], p[8]);
+            // Внутренняя цельная часть крыла (10 плотно перекрывающихся полос = единое полотно)
+            int innerSegs = 10;
+            float innerSpan = 0.44f;
+            float step1 = innerSpan / innerSegs;
+            for (int i = 0; i < innerSegs; i++) {
+                float u = i / (float) innerSegs;
+                float x0 = side * (i * step1);
+                float x1 = side * ((i + 1) * step1 + 0.012f);
+                float minX = Math.min(x0, x1);
+                float maxX = Math.max(x0, x1);
 
-                // Секция 2: внешнее цельное энерго-крыло
-                m.translate(side * 0.355f, -0.04f, 0.0f);
-                m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-side * midBend));
-                float ox1 = side < 0 ? -0.46f : 0.0f;
-                float ox2 = side < 0 ? 0.0f : 0.46f;
-                hdBox(m, pr, tex, light, ox1, -0.07f, -0.016f, ox2, 0.02f, 0.016f, p[0], p[1], p[2]);
-                hdBox(m, pr, tex, full, ox1, 0.02f, -0.008f, ox2, 0.56f, 0.008f, p[3], p[4], p[5]);
-                hdBox(m, pr, tex, full, ox1, 0.54f, -0.011f, ox2, 0.59f, 0.011f, p[6], p[7], p[8]);
-            } else {
-                // Секция 1: цельное плечевое полотно крыла без щелей
-                float x1 = side < 0 ? -0.35f : 0.0f;
-                float x2 = side < 0 ? 0.0f : 0.35f;
-                hdBox(m, pr, tex, light, x1, -0.14f, -0.022f, x2, 0.04f, 0.022f, p[0], p[1], p[2]);
-                hdBox(m, pr, tex, full, x1, -0.15f, -0.016f, x2, -0.11f, 0.016f, p[6], p[7], p[8]);
-                hdBox(m, pr, tex, light, x1, 0.04f, -0.015f, x2, 0.36f, 0.015f, p[3], p[4], p[5]);
-                // Зубчатая рельефная кромка по нижнему краю (монолитная)
-                for (int k = 0; k < 5; k++) {
-                    float kx = side * (0.035f + k * 0.068f);
-                    hdBox(m, pr, tex, full, kx - 0.035f, 0.35f, -0.011f, kx + 0.035f, 0.41f + (k % 2) * 0.03f, 0.011f, p[6], p[7], p[8]);
-                }
+                float topY = -0.04f - MathHelper.sin(u * (float) Math.PI * 0.75f) * 0.16f;
+                float botY = 0.24f + u * 0.26f;
+                float midY = MathHelper.lerp(0.62f, topY, botY);
 
-                // Секция 2: цельное среднее полотно маховой части
-                m.translate(side * 0.345f, -0.08f, 0.0f);
-                m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-side * midBend));
-                float mx1 = side < 0 ? -0.38f : 0.0f;
-                float mx2 = side < 0 ? 0.0f : 0.38f;
-                hdBox(m, pr, tex, light, mx1, -0.06f, -0.018f, mx2, 0.14f, 0.018f, p[0], p[1], p[2]);
-                hdBox(m, pr, tex, light, mx1, 0.14f, -0.013f, mx2, 0.50f, 0.013f, p[3], p[4], p[5]);
-                for (int k = 0; k < 5; k++) {
-                    float kx = side * (0.038f + k * 0.074f);
-                    hdBox(m, pr, tex, full, kx - 0.038f, 0.49f, -0.009f, kx + 0.038f, 0.57f - k * 0.015f, 0.009f, p[6], p[7], p[8]);
-                }
+                // Верхняя светящаяся кость-кромка
+                hdBox(m, pr, tex, full, minX, topY - 0.022f, -0.018f, maxX, topY + 0.015f, 0.018f, p[6], p[7], p[8]);
+                // Верхний слой крыла
+                hdBox(m, pr, tex, light, minX, topY, -0.015f, maxX, midY + 0.01f, 0.015f, p[0], p[1], p[2]);
+                // Нижний слой крыла с плавным переходом
+                hdBox(m, pr, tex, light, minX, midY, -0.011f, maxX, botY, 0.011f, p[3], p[4], p[5]);
+                // Светящаяся окантовка по нижнему краю
+                hdBox(m, pr, tex, full, minX, botY - 0.028f, -0.013f, maxX, botY + 0.008f, 0.013f, p[6], p[7], p[8]);
+            }
 
-                // Секция 3: цельное сужающееся окончание крыла
-                m.translate(side * 0.375f, -0.02f, 0.0f);
-                m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-side * tipBend));
-                float tx1 = side < 0 ? -0.26f : 0.0f;
-                float tx2 = side < 0 ? 0.0f : 0.26f;
-                hdBox(m, pr, tex, light, tx1, -0.02f, -0.012f, tx2, 0.32f, 0.012f, p[3], p[4], p[5]);
-                hdBox(m, pr, tex, full, tx1, 0.31f, -0.009f, tx2, 0.44f, 0.009f, p[6], p[7], p[8]);
+            // Внешняя цельная лопасть крыла (плавно сгибается на махе)
+            m.translate(side * innerSpan, -0.14f, 0.0f);
+            m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-side * midBend));
+
+            int outerSegs = 10;
+            float outerSpan = 0.56f;
+            float step2 = outerSpan / outerSegs;
+            for (int i = 0; i < outerSegs; i++) {
+                float u = i / (float) outerSegs;
+                float x0 = side * (i * step2);
+                float x1 = side * ((i + 1) * step2 + 0.012f);
+                float minX = Math.min(x0, x1);
+                float maxX = Math.max(x0, x1);
+
+                float topY = -0.02f + u * 0.14f;
+                float botY = (0.64f - u * 0.34f) * (1.0f - u * u * 0.35f);
+                float midY = MathHelper.lerp(0.58f, topY, botY);
+
+                hdBox(m, pr, tex, full, minX, topY - 0.018f, -0.014f, maxX, topY + 0.014f, 0.014f, p[6], p[7], p[8]);
+                hdBox(m, pr, tex, light, minX, topY, -0.012f, maxX, midY + 0.01f, 0.012f, p[0], p[1], p[2]);
+                hdBox(m, pr, tex, light, minX, midY, -0.009f, maxX, botY, 0.009f, p[3], p[4], p[5]);
+                hdBox(m, pr, tex, full, minX, botY - 0.032f, -0.011f, maxX, botY + 0.006f, 0.011f, p[6], p[7], p[8]);
             }
             m.pop();
         }
