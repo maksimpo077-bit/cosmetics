@@ -11,9 +11,9 @@ public class CosmeticModels {
         return HighResAtlasManager.getAtlasFor(style);
     }
 
-    public static void renderWings(MatrixStack m, VertexConsumerProvider pr, String style, Identifier customTex, int light, float age, float walkSpeed, boolean onGround) {
+    public static void renderWings(MatrixStack m, VertexConsumerProvider pr, String style, int light, float age, float limbDistance) {
         int[] p = CosmeticPalettes.get(style);
-        Identifier tex = customTex != null ? customTex : getHdTex(style);
+        Identifier tex = getHdTex(style);
         int full = 15728880;
 
         float phase = (MathHelper.sin(age * 0.11f) + 1.0f) * 0.5f;
@@ -34,9 +34,7 @@ public class CosmeticModels {
             m.multiply(RotationAxis.POSITIVE_X.rotationDegrees(6.0f));
             m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-side * baseAngle));
 
-            if (customTex != null) {
-                hdBox(m, pr, customTex, light, side < 0 ? -0.95f : 0.0f, -0.45f, 0.0f, side < 0 ? 0.0f : 0.95f, 0.55f, 0.015f, 255, 255, 255);
-            } else if (style.startsWith("MECHA") || style.startsWith("CYBER")) {
+            if (style.startsWith("MECHA") || style.startsWith("CYBER")) {
                 hdBox(m, pr, tex, light, side < 0 ? -0.36f : 0.0f, -0.10f, -0.018f, side < 0 ? 0.0f : 0.36f, 0.05f, 0.018f, p[0], p[1], p[2]);
                 hdBox(m, pr, tex, full, side < 0 ? -0.34f : 0.04f, -0.06f, -0.022f, side < 0 ? -0.04f : 0.34f, -0.02f, 0.022f, p[6], p[7], p[8]);
                 for (int b = 0; b < 5; b++) {
@@ -90,16 +88,14 @@ public class CosmeticModels {
         m.pop();
     }
 
-    public static void renderBackItem(MatrixStack m, VertexConsumerProvider pr, String style, Identifier customTex, int light, float age, float walkSpeed) {
+    public static void renderBackItem(MatrixStack m, VertexConsumerProvider pr, String style, int light, float age) {
         int[] p = CosmeticPalettes.get(style);
-        Identifier tex = customTex != null ? customTex : getHdTex(style);
+        Identifier tex = getHdTex(style);
         int full = 15728880;
         m.push();
         m.translate(0.0f, 0.34f, 0.16f);
 
-        if ("SHIELD".equals(style) && customTex != null) {
-            hdBox(m, pr, customTex, light, -0.30f, -0.34f, 0.0f, 0.30f, 0.34f, 0.035f, 255, 255, 255);
-        } else if (style.startsWith("KATANAS")) {
+        if (style.startsWith("KATANAS")) {
             for (int side : new int[]{-1, 1}) {
                 m.push();
                 m.translate(side * 0.04f, -0.02f, side > 0 ? 0.025f : 0.0f);
@@ -138,7 +134,7 @@ public class CosmeticModels {
                 hdBox(m, pr, tex, full, cx - 0.082f, -0.15f, -0.005f, cx + 0.082f, -0.11f, 0.165f, p[6], p[7], p[8]);
                 hdBox(m, pr, tex, full, cx - 0.082f, 0.08f, -0.005f, cx + 0.082f, 0.12f, 0.165f, p[6], p[7], p[8]);
                 hdBox(m, pr, tex, light, cx - 0.055f, 0.22f, 0.02f, cx + 0.055f, 0.29f, 0.14f, 35, 38, 48);
-                float flame = 0.08f + Math.abs(MathHelper.sin(age * 0.25f + side)) * 0.08f;
+                float flame = 0.08f + Math.abs(MathHelper.sin(age * 0.11f + side)) * 0.08f;
                 hdBox(m, pr, tex, full, cx - 0.04f, 0.29f, 0.04f, cx + 0.04f, 0.29f + flame, 0.12f, p[6], p[7], p[8]);
             }
             hdBox(m, pr, tex, light, -0.11f, -0.16f, 0.03f, 0.11f, 0.10f, 0.12f, p[3], p[4], p[5]);
@@ -191,31 +187,14 @@ public class CosmeticModels {
         m.pop();
     }
 
-    public static void renderWaistItem(MatrixStack m, VertexConsumerProvider pr, String style, int light, float age, float walkSpeed) {
+    public static void renderWaistItem(MatrixStack m, VertexConsumerProvider pr, String style, int light, float age) {
         int[] p = CosmeticPalettes.get(style);
         Identifier tex = getHdTex(style);
         int full = 15728880;
         m.push();
         m.translate(0.0f, 0.70f, 0.0f);
 
-        if (style.startsWith("AURA")) {
-            m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(age * 1.4f));
-            for (int r = 0; r < 2; r++) {
-                float rad = r == 0 ? 0.56f : 0.72f;
-                float ry = r == 0 ? 0.02f : -0.12f;
-                int segs = 24;
-                for (int i = 0; i < segs; i++) {
-                    m.push();
-                    m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees((360.0f / segs) * i + r * 15.0f));
-                    hdBox(m, pr, tex, full, -0.065f, ry, rad - 0.015f, 0.065f, ry + 0.028f, rad + 0.015f, i % 2 == 0 ? p[0] : p[3], i % 2 == 0 ? p[1] : p[4], i % 2 == 0 ? p[2] : p[5]);
-                    if (i % 3 == 0) {
-                        float bob = MathHelper.sin(age * 0.11f + i) * 0.05f;
-                        hdBox(m, pr, tex, full, -0.025f, ry - 0.08f + bob, rad - 0.025f, 0.025f, ry - 0.02f + bob, rad + 0.025f, p[6], p[7], p[8]);
-                    }
-                    m.pop();
-                }
-            }
-        } else if (style.startsWith("BELT_KATANA")) {
+        if (style.startsWith("BELT_KATANA")) {
             hdBox(m, pr, tex, light, -0.265f, -0.03f, -0.145f, 0.265f, 0.045f, 0.145f, 30, 30, 36);
             hdBox(m, pr, tex, full, -0.045f, -0.035f, -0.155f, 0.045f, 0.05f, -0.14f, p[6], p[7], p[8]);
             m.translate(-0.29f, 0.01f, 0.0f);
