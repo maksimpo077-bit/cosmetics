@@ -12,20 +12,28 @@ public class PetModels {
     }
 
     public static void render(MatrixStack m, VertexConsumerProvider pr, String style, int light, float age, float walkSpeed) {
+        render(m, pr, style, light, age, walkSpeed, true);
+    }
+
+    public static void render(MatrixStack m, VertexConsumerProvider pr, String style, int light, float age, float walkSpeed, boolean onGround) {
         int[] p = CosmeticPalettes.get(style);
         Identifier tex = getPetHdTexture(style);
         int full = 15728880;
         m.push();
         m.scale(1.65f, 1.65f, 1.65f);
 
-        float hover = MathHelper.sin(age * 0.14f) * 0.035f;
-        float bob = walkSpeed > 0.05f ? Math.abs(MathHelper.sin(age * 0.45f)) * 0.03f : hover;
-        float headNod = MathHelper.sin(age * 0.12f) * 5.0f;
-        float headTurn = MathHelper.cos(age * 0.08f) * 8.0f;
-        float leg = walkSpeed > 0.05f ? MathHelper.sin(age * 0.45f) * 0.05f : 0.0f;
-        float wag = MathHelper.sin(age * 0.22f) * 22.0f;
+        float hover = MathHelper.sin(age * 0.11f) * 0.025f;
+        float bob = Math.abs(MathHelper.sin(age * 0.11f)) * 0.02f;
+        float jumpLift = onGround ? 0.0f : (0.18f + MathHelper.sin(age * 0.22f) * 0.03f);
+        float jumpTilt = onGround ? 0.0f : -12.0f;
 
-        m.translate(0.0f, -bob, 0.0f);
+        float headNod = MathHelper.sin(age * 0.11f) * 4.5f;
+        float headTurn = MathHelper.cos(age * 0.08f) * 7.0f;
+        float leg = onGround ? MathHelper.sin(age * 0.11f) * 0.035f : 0.045f;
+        float wag = MathHelper.sin(age * 0.11f) * 18.0f;
+
+        m.translate(0.0f, -bob - hover - jumpLift, 0.0f);
+        m.multiply(RotationAxis.POSITIVE_X.rotationDegrees(jumpTilt));
 
         if ("MINION".equals(style)) {
             hdBox(m, pr, tex, light, -0.12f, -0.19f, -0.10f, 0.12f, 0.09f, 0.10f, p[0], p[1], p[2]);
@@ -48,7 +56,7 @@ public class PetModels {
             hdBox(m, pr, tex, light, -0.11f, 0.16f, -0.06f + leg, -0.02f, 0.30f, 0.06f + leg, p[0], p[1], p[2]);
             hdBox(m, pr, tex, light, 0.02f, 0.16f, -0.06f - leg, 0.11f, 0.30f, 0.06f - leg, p[0], p[1], p[2]);
         } else if ("SLIME".equals(style) || "CUBE".equals(style) || "WISP".equals(style)) {
-            m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(age * 2.5f));
+            m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(age * 1.4f));
             hdBox(m, pr, tex, full, -0.07f, -0.03f, -0.07f, 0.07f, 0.11f, 0.07f, p[6], p[7], p[8]);
             hdBox(m, pr, tex, light, -0.14f, -0.10f, -0.14f, 0.14f, 0.18f, 0.14f, p[0], p[1], p[2]);
             hdBox(m, pr, tex, full, -0.08f, -0.03f, -0.148f, -0.03f, 0.02f, -0.138f, 20, 20, 28);
@@ -58,7 +66,7 @@ public class PetModels {
             hdBox(m, pr, tex, full, -0.07f, -0.08f, -0.118f, -0.025f, -0.02f, -0.108f, p[6], p[7], p[8]);
             hdBox(m, pr, tex, full, 0.025f, -0.08f, -0.118f, 0.07f, -0.02f, -0.108f, p[6], p[7], p[8]);
             for (int t = -1; t <= 1; t++) {
-                float off = MathHelper.sin(age * 0.25f + t) * 0.03f;
+                float off = MathHelper.sin(age * 0.11f + t) * 0.025f;
                 hdBox(m, pr, tex, light, t * 0.07f - 0.025f, 0.12f, -0.05f + off, t * 0.07f + 0.025f, 0.22f, 0.05f + off, p[3], p[4], p[5]);
             }
         } else if ("MINI_ROBOT".equals(style) || "MINI_GOLEM".equals(style)) {
@@ -72,7 +80,7 @@ public class PetModels {
             hdBox(m, pr, tex, light, -0.09f, 0.18f, -0.04f + leg, -0.03f, 0.29f, 0.04f + leg, p[3], p[4], p[5]);
             hdBox(m, pr, tex, light, 0.03f, 0.18f, -0.04f - leg, 0.09f, 0.29f, 0.04f - leg, p[3], p[4], p[5]);
         } else if ("STAR_PET".equals(style)) {
-            m.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(MathHelper.sin(age * 0.1f) * 12.0f));
+            m.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(MathHelper.sin(age * 0.11f) * 10.0f));
             hdBox(m, pr, tex, full, -0.06f, -0.18f, -0.04f, 0.06f, 0.16f, 0.04f, p[0], p[1], p[2]);
             hdBox(m, pr, tex, full, -0.18f, -0.06f, -0.04f, 0.18f, 0.05f, 0.04f, p[3], p[4], p[5]);
             hdBox(m, pr, tex, full, -0.13f, 0.05f, -0.035f, -0.03f, 0.19f, 0.035f, p[6], p[7], p[8]);
@@ -110,7 +118,7 @@ public class PetModels {
             hdBox(m, pr, tex, full, -0.075f, -0.04f, -0.112f, -0.02f, 0.015f, -0.10f, p[6], p[7], p[8]);
             hdBox(m, pr, tex, full, 0.02f, -0.04f, -0.112f, 0.075f, 0.015f, -0.10f, p[6], p[7], p[8]);
             hdBox(m, pr, tex, light, -0.02f, 0.01f, -0.125f, 0.02f, 0.05f, -0.10f, 245, 165, 35);
-            float wf = MathHelper.sin(age * 0.35f) * 18.0f;
+            float wf = MathHelper.sin(age * 0.11f) * 14.0f;
             m.push();
             m.translate(-0.10f, 0.02f, 0.0f);
             m.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(wf));
@@ -142,7 +150,7 @@ public class PetModels {
             m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(wag));
             hdBox(m, pr, tex, light, -0.03f, -0.02f, 0.0f, 0.03f, 0.04f, 0.18f, p[3], p[4], p[5]);
             m.pop();
-            float wf = MathHelper.sin(age * 0.45f) * 32.0f;
+            float wf = MathHelper.sin(age * 0.11f) * 24.0f;
             m.push();
             m.translate(-0.09f, 0.02f, 0.0f);
             m.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(wf));
@@ -154,7 +162,7 @@ public class PetModels {
             hdBox(m, pr, tex, full, 0.0f, -0.01f, -0.06f, 0.26f, 0.015f, 0.07f, p[3], p[4], p[5]);
             m.pop();
         } else if ("UFO".equals(style) || "CYBER_DRONE".equals(style)) {
-            m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(age * 4.5f));
+            m.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(age * 1.8f));
             hdBox(m, pr, tex, light, -0.20f, 0.02f, -0.20f, 0.20f, 0.08f, 0.20f, p[0], p[1], p[2]);
             hdBox(m, pr, tex, full, -0.10f, -0.06f, -0.10f, 0.10f, 0.02f, 0.10f, p[3], p[4], p[5]);
             hdBox(m, pr, tex, full, -0.22f, 0.04f, -0.03f, 0.22f, 0.06f, 0.03f, p[6], p[7], p[8]);
