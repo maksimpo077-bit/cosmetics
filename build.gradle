@@ -16,6 +16,10 @@ base {
 repositories {
     mavenCentral()
     maven { url = 'https://terraformersmc.com' }
+    maven {
+        url = 'https://modrinth.com'
+        content { includeGroup 'maven.modrinth' }
+    }
 }
 
 dependencies {
@@ -23,7 +27,7 @@ dependencies {
     mappings 'net.fabricmc:yarn:1.21.11+build.1:v2'
     modImplementation 'net.fabricmc:fabric-loader:0.18.4'
     modImplementation 'net.fabricmc.fabric-api:fabric-api:0.141.3+1.21.11'
-    modCompileOnly 'com.terraformersmc:modmenu:16.0.0-rc.1'
+    modCompileOnly 'maven.modrinth:modmenu:17.0.0-beta.2'
 }
 
 java {
