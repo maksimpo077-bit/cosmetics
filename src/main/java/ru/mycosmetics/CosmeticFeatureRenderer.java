@@ -5,6 +5,7 @@ import net.minecraft.client.render.OverlayTexture;
 import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.command.OrderedRenderCommandQueue;
 import net.minecraft.client.render.entity.feature.FeatureRenderer;
 import net.minecraft.client.render.entity.feature.FeatureRendererContext;
 import net.minecraft.client.render.entity.model.PlayerEntityModel;
@@ -28,9 +29,13 @@ public class CosmeticFeatureRenderer extends FeatureRenderer<PlayerEntityRenderS
     }
 
     @Override
-    public void render(MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light, PlayerEntityRenderState state, float limbAngle, float limbDistance) {
+    public void render(MatrixStack matrices, OrderedRenderCommandQueue queue, int light, PlayerEntityRenderState state, float limbAngle, float limbDistance) {
         if (state.invisible) return;
         CosmeticConfig cfg = CosmeticConfig.INSTANCE;
+        if (cfg == null) return;
+
+        MinecraftClient mc = MinecraftClient.getInstance();
+        VertexConsumerProvider.Immediate vertexConsumers = mc.getBufferBuilders().getEntityVertexConsumers();
         float age = state.age;
 
         if (!"NONE".equals(cfg.wingStyle)) {
@@ -76,7 +81,6 @@ public class CosmeticFeatureRenderer extends FeatureRenderer<PlayerEntityRenderS
         }
 
         if (!"NONE".equals(cfg.petStyle)) {
-            MinecraftClient mc = MinecraftClient.getInstance();
             PlayerEntity player = mc.player;
             float targetJump = 0.0f;
             boolean inAir = false;
@@ -101,6 +105,8 @@ public class CosmeticFeatureRenderer extends FeatureRenderer<PlayerEntityRenderS
         if (cfg.trailType != null && !"NONE".equals(cfg.trailType)) {
             renderGroundEffectRing(matrices, vertexConsumers, cfg.trailType, age);
         }
+
+        vertexConsumers.draw();
     }
 
     private void renderGroundEffectRing(MatrixStack m, VertexConsumerProvider pr, String trail, float age) {
